@@ -1,0 +1,12 @@
+{
+  "name": "Countersign phone",
+  "short_name": "Countersign",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#dfe9e7",
+  "theme_color": "#12263a",
+  "icons": [
+    { "src": "icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "icon.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}
