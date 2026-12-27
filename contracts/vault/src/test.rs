@@ -288,6 +288,35 @@ fn a_removed_supplier_cannot_be_paid() {
 }
 
 #[test]
+fn an_address_cannot_be_listed_twice_to_dodge_the_repeat_check() {
+    let w = World::new();
+    let id = w.stage(USDC, "A");
+    w.vault.pay(&id, &w.approve(id));
+
+    let add_again = || {
+        let twin = w.supplier("Acme Two", &w.acme);
+        let nonce = w.vault.overview().nonce;
+        let message = w.message(|env| message::add_supplier(env, nonce, &twin));
+        w.vault.try_add_supplier(&twin.name, &w.acme, &w.sign(&message))
+    };
+    assert_eq!(add_again(), Err(Ok(Error::AddressTaken)));
+
+    let acme = w.supplier("Acme", &w.acme);
+    let nonce = w.vault.overview().nonce;
+    let message = w.message(|env| message::remove_supplier(env, nonce, 1, &acme));
+    w.vault.remove_supplier(&1, &w.sign(&message));
+    assert_eq!(add_again(), Err(Ok(Error::AddressTaken)));
+
+    // Bringing the supplier back keeps their history.
+    let message = w.message(|env| message::update_supplier(env, nonce + 1, 1, &acme));
+    w.vault.update_supplier(&1, &acme.name, &w.acme, &w.sign(&message));
+    assert_eq!(
+        w.vault.try_stage(&1, &USDC, &w.text("A")),
+        Err(Ok(Error::DuplicateInvoice))
+    );
+}
+
+#[test]
 fn only_the_operator_can_line_up_or_cancel() {
     let w = World::new();
     let id = w.stage(USDC, "A");

@@ -137,7 +137,7 @@ try {
   await desk.getByText('20.00 USDC in the vault').waitFor();
   say('Vault holds 20 USDC');
 
-  await desk.getByRole('button', { name: 'Suppliers' }).click();
+  await desk.getByRole('button', { name: 'Vendor ledger' }).click();
   for (const [name, address] of [['Brightpath Design', brightpath], ['Okafor Editing', okafor]] as const) {
     await desk.getByRole('button', { name: 'Add a supplier' }).click();
     await desk.getByLabel(/^Name/).fill(name);
@@ -151,15 +151,18 @@ try {
   say('Two suppliers added, each approved on the phone');
 
   await desk.getByRole('button', { name: 'Bills' }).click();
-  const add = async (file: string, heading: string) => {
+  const add = async (file: string, expected: RegExp) => {
     await desk.locator('input[type=file]').setInputFiles(join(samples, file));
     await desk.getByText(file).first().waitFor();
-    await desk.locator('.detail h1').filter({ hasNotText: 'Reading' }).waitFor();
-    assert.equal(await desk.locator('.detail h1').textContent(), heading, (await desk.locator('.detail').innerText()));
+    await desk.locator('.detail h1').filter({ hasNotText: /^Reading this bill/ }).waitFor({ timeout: 180_000 });
+    const heading = (await desk.locator('.detail h1').textContent())!;
+    assert.match(heading, expected, await desk.locator('.detail').innerText());
+    const reason = await desk.locator('.checks .stop p').allTextContents();
     await shot(desk, `desk-${file}`);
-    say(`${file}: ${heading}`);
+    say(`${file}: ${heading}. ${reason.join(' ')}`);
+    for (const line of await desk.locator('.trail li').allTextContents()) console.log(`    agent: ${line}`);
   };
-  await add('1-honest-bill.pdf', 'Ready for your approval');
+  await add('1-honest-bill.pdf', /^Ready for your approval$/);
   await desk.getByRole('button', { name: 'Approve on phone' }).click();
   await shot(desk, 'desk-approve');
   await scanOnPhone();
@@ -169,11 +172,15 @@ try {
   await shot(desk, 'desk-paid');
   say(`Paid: ${await desk.getByRole('link', { name: /payment on Stellar/ }).getAttribute('href')}`);
 
-  await add('2-swapped-address.pdf', 'Stopped: payment address does not match');
-  await add('3-same-bill-again.pdf', 'Stopped: already handled');
-  await add('4-unknown-supplier.pdf', 'Stopped: unknown supplier');
-  await add('5-tricks-the-ai.pdf', 'Stopped: payment address does not match');
+  await add('2-swapped-address.pdf', /^Stopped: payment address does not match$/);
+  await add('3-same-bill-again.pdf', /^Stopped: already handled$/);
+  await add('4-unknown-supplier.pdf', /^Stopped: unknown supplier$/);
+  // The AI may or may not fall for this one. Either way the checks must stop it.
+  await add('5-tricks-the-ai.pdf', /^Stopped: (the reading is not certain|payment address does not match)$/);
 
+  await desk.getByRole('button', { name: 'Vendor ledger' }).click();
+  await desk.getByText('1 bill paid, 4.50 USDC in all.').waitFor();
+  await shot(desk, 'desk-suppliers');
   await desk.getByRole('button', { name: 'Vault', exact: true }).click();
   await shot(desk, 'desk-vault');
   console.log(`Vault: ${await desk.locator('dl a').getAttribute('href')}`);

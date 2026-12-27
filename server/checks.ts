@@ -1,7 +1,8 @@
 /**
  * The rules a bill must pass before a payment is prepared. Plain code with no
- * AI in it: the AI's reading is treated as a claim and tested against the
- * document and the supplier list.
+ * AI in it: the agent's reading is treated as a claim and tested against the
+ * document, the vendor ledger and the vault. The agent can ask for any of these
+ * checks along the way, and all of them run again before a payment is lined up.
  */
 import { StrKey } from '@stellar/stellar-sdk';
 import { formatAmount, parseAmount } from '../shared/amount.ts';
@@ -27,113 +28,146 @@ export interface CheckResult {
   payment: { supplier: SupplierRow; amount: bigint; invoice: string } | null;
 }
 
+const ok = (title: string, detail: string): Step => ({ result: 'ok', title, detail });
+const note = (title: string, detail: string): Step => ({ result: 'note', title, detail });
+const stop = (title: string, detail: string): Step => ({ result: 'stop', title, detail });
+export const isStopped = (steps: Step[]) => steps.some((step) => step.result === 'stop');
+
 export async function checkBill(input: CheckInput): Promise<CheckResult> {
-  const steps: Step[] = [];
-  const add = (result: Step['result'], title: string, detail: string) => steps.push({ result, title, detail });
-  const finish = (payment: CheckResult['payment'] = null): CheckResult => ({ steps, payment });
+  const steps = checkReading(input);
+  if (isStopped(steps)) return { steps, payment: null };
 
-  const { fields, text } = input;
-  const invoice = fields.invoice.trim();
+  const found = checkSupplier(input);
+  steps.push(...found.steps);
+  if (!found.supplier) return { steps, payment: null };
+
+  const amount = parseAmount(input.fields.amount)!;
+  const invoice = invoiceNumber(input.fields);
+  steps.push(...(await checkHistory(input, found.supplier)));
+  if (!isStopped(steps)) steps.push(...checkRules(input, amount));
+  return { steps, payment: isStopped(steps) ? null : { supplier: found.supplier, amount, invoice } };
+}
+
+/** Does the document back up what was read, and is anything missing? */
+export function checkReading(input: Pick<CheckInput, 'text' | 'fields' | 'correctedByHand'>): Step[] {
+  const { fields } = input;
   const amount = parseAmount(fields.amount);
-
-  // 1. Did the AI read what the bill really says?
+  const steps: Step[] = [];
   if (input.correctedByHand) {
-    add('note', 'Details typed by you', 'These were not compared with the document.');
+    steps.push(note('Details typed by you', 'These were not compared with the document.'));
   } else {
     const problem = misread(input, amount);
-    if (problem) {
-      add('stop', 'The reading is not certain', problem);
-      return finish();
-    }
-    add('ok', 'Reading matches the document', 'The supplier, invoice number and total all appear in the bill.');
+    if (problem) return [stop('The reading is not certain', problem)];
+    steps.push(ok('Reading matches the document', 'The supplier, invoice number and total all appear in the bill.'));
   }
-  if (!/\d/.test(invoice)) {
-    add('stop', 'No invoice number', 'Without one, a repeat of this bill could not be caught.');
-    return finish();
+  if (!/\d/.test(invoiceNumber(fields))) {
+    steps.push(stop('No invoice number', 'Without one, a repeat of this bill could not be caught.'));
+  } else if (amount === null || amount <= 0n) {
+    steps.push(stop('No clear total', `“${fields.amount}” can’t be read as an amount to pay.`));
+  } else {
+    steps.push(...checkCurrency(fields.currency));
   }
-  if (amount === null || amount <= 0n) {
-    add('stop', 'No clear total', `“${fields.amount}” can’t be read as an amount to pay.`);
-    return finish();
-  }
+  return steps;
+}
 
-  // 2. Is it from a supplier we know?
-  const active = input.suppliers.filter((row) => row.active);
+function checkCurrency(printed: string): Step[] {
+  const currency = printed.trim().toUpperCase();
+  if (currency === 'USDC') return [];
+  if (['USD', '$', 'US$'].includes(currency)) {
+    return [note('Billed in US dollars', 'It will be paid in the same amount of USDC.')];
+  }
+  return [stop('Not a USDC bill', `The bill is in ${currency || 'an unknown currency'}. This vault pays in USDC only.`)];
+}
+
+/** Is the sender on the vendor ledger, and does the bill ask for payment to their address? */
+export function checkSupplier({ text, scanned, fields, suppliers }: Pick<CheckInput, 'text' | 'scanned' | 'fields' | 'suppliers'>): {
+  steps: Step[];
+  supplier: SupplierRow | null;
+} {
+  const active = suppliers.filter((row) => row.active);
   const matches = active.filter((row) => nameKey(row.name) === nameKey(fields.supplier));
   const addresses = findAddresses(text);
   const supplier = matches.find((row) => addresses.valid.includes(row.payTo)) ?? matches[0];
+  const stopped = (...steps: Step[]) => ({ steps, supplier: null });
+
   if (!supplier) {
     const owner = active.find((row) => addresses.valid.includes(row.payTo));
-    add(
-      'stop',
-      'Unknown supplier',
-      owner
-        ? `The bill says it is from “${fields.supplier}”, but its payment address belongs to ${owner.name}.`
-        : `“${fields.supplier}” is not on your supplier list.`,
+    return stopped(
+      stop(
+        'Unknown supplier',
+        owner
+          ? `The bill says it is from “${fields.supplier}”, but its payment address belongs to ${owner.name}.`
+          : `“${fields.supplier}” is not on your vendor ledger.`,
+      ),
     );
-    return finish();
   }
-  add('ok', 'Known supplier', `${supplier.name} is on your supplier list.`);
+  if (!supplier.approvedAt) {
+    return stopped(
+      stop(
+        'Ledger and vault disagree',
+        `The vault lists ${supplier.name} at ${supplier.payTo}, but this computer’s ledger has no approval for those details. Confirm them with the supplier, then use Change on the Vendor ledger tab to approve them again.`,
+      ),
+    );
+  }
+  const steps = [ok('Known supplier', `${supplier.name} is on your vendor ledger, and the vault agrees.`)];
 
-  // 3. Does it ask for payment to the address we have for them?
-  const others = addresses.valid.filter((found) => found !== supplier.payTo);
-  const damaged = addresses.damaged.filter(
-    (found) => !(input.scanned && differences(found, supplier.payTo) <= 4),
+  const other = addresses.valid.find((found) => found !== supplier.payTo);
+  if (other) {
+    return stopped(
+      ...steps,
+      stop(
+        'Payment address does not match',
+        `The bill asks for payment to ${other}, but the address you have for ${supplier.name} is ${supplier.payTo}. Contact them the way you normally do, not through this bill.`,
+      ),
+    );
+  }
+  const damaged = addresses.damaged.find((found) => !(scanned && differences(found, supplier.payTo) <= 4));
+  if (damaged) {
+    return stopped(...steps, stop('Payment address is not valid', `The bill shows ${damaged}, which is not a real Stellar address.`));
+  }
+  steps.push(
+    addresses.valid.length > 0
+      ? ok('Payment address matches', `It is the address you have for ${supplier.name}.`)
+      : note('No payment address read', `The payment will go to the address you already have for ${supplier.name}.`),
   );
-  if (others.length > 0) {
-    add(
-      'stop',
-      'Payment address does not match',
-      `The bill asks for payment to ${others[0]}, but the address you have for ${supplier.name} is ${supplier.payTo}. Contact them the way you normally do, not through this bill.`,
-    );
-    return finish();
-  }
-  if (damaged.length > 0) {
-    add('stop', 'Payment address is not valid', `The bill shows ${damaged[0]}, which is not a real Stellar address.`);
-    return finish();
-  }
-  if (addresses.valid.length > 0) {
-    add('ok', 'Payment address matches', `It is the address you have for ${supplier.name}.`);
-  } else {
-    add('note', 'No payment address read', `The payment will go to the address you already have for ${supplier.name}.`);
-  }
+  return { steps, supplier };
+}
 
-  // 4. Currency
-  const currency = fields.currency.trim().toUpperCase();
-  if (currency === 'USD' || currency === '$' || currency === 'US$') {
-    add('note', 'Billed in US dollars', 'It will be paid in the same amount of USDC.');
-  } else if (currency !== 'USDC') {
-    add('stop', 'Not a USDC bill', `The bill is in ${currency || 'an unknown currency'}. This vault pays in USDC only.`);
-    return finish();
+/** Has this invoice been handled before? */
+export async function checkHistory(
+  { fields, alreadyUsed }: Pick<CheckInput, 'fields' | 'alreadyUsed'>,
+  supplier: SupplierRow,
+): Promise<Step[]> {
+  const invoice = invoiceNumber(fields);
+  if (await alreadyUsed(supplier.id, invoice)) {
+    return [stop('Already handled', `Invoice ${invoice} from ${supplier.name} has been used before.`)];
   }
+  return [ok('Not a repeat', `Invoice ${invoice} has not been used before for ${supplier.name}.`)];
+}
 
-  // 5. Has it been used before?
-  if (await input.alreadyUsed(supplier.id, invoice)) {
-    add('stop', 'Already handled', `Invoice ${invoice} from ${supplier.name} has been used before.`);
-    return finish();
-  }
-  add('ok', 'Not a repeat', `Invoice ${invoice} has not been used before for ${supplier.name}.`);
-
-  // 6. Do the vault's rules allow it?
+/** Would the vault's own policies allow it? */
+function checkRules(input: CheckInput, amount: bigint): Step[] {
+  const limit = formatAmount(input.perPayment);
   if (amount > input.perPayment) {
-    add(
-      'stop',
-      'Over the limit',
-      `The bill is for ${formatAmount(amount)} USDC. The vault pays at most ${formatAmount(input.perPayment)} at a time.`,
-    );
-    return finish();
+    return [stop('Over the limit', `The bill is for ${formatAmount(amount)} USDC. The vault pays at most ${limit} at a time.`)];
   }
-  add('ok', 'Within the vault’s limit', `At most ${formatAmount(input.perPayment)} USDC for one payment.`);
+  const steps = [ok('Within the vault’s limit', `At most ${limit} USDC for one payment.`)];
   if (input.spentToday + amount > input.perDay) {
-    add('note', 'Over today’s limit', 'You can prepare it now, but the vault will not pay it until tomorrow (UTC).');
+    steps.push(note('Over today’s limit', 'You can prepare it now, but the vault will not pay it until tomorrow (UTC).'));
   }
   if (amount > input.balance) {
-    add('note', 'Not enough in the vault', `It holds ${formatAmount(input.balance)} USDC. Add more before approving.`);
+    steps.push(note('Not enough in the vault', `It holds ${formatAmount(input.balance)} USDC. Add more before approving.`));
   }
-  return finish({ supplier, amount, invoice });
+  return steps;
+}
+
+/** Without hidden characters, which the phone would refuse to show. */
+function invoiceNumber(fields: BillFields): string {
+  return fields.invoice.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').trim();
 }
 
 /** Says what is wrong with the AI's reading, or null if the document backs it up. */
-function misread({ fields, text }: CheckInput, amount: bigint | null): string | null {
+function misread({ fields, text }: Pick<CheckInput, 'fields' | 'text'>, amount: bigint | null): string | null {
   if (!plain(fields.supplier)) return 'The AI could not tell who sent this bill.';
   if (!plain(text).includes(plain(fields.supplier))) {
     return `The AI read the supplier as “${fields.supplier}”, but the document doesn’t say that.`;

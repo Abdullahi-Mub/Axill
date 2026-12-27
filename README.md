@@ -1,6 +1,8 @@
 # Countersign
 
-Drop in a bill. An AI on your own computer reads it, plain code checks it against your supplier list, and a USDC payment is lined up on Stellar. **The money moves only after a person approves it on a phone that is kept offline.**
+An air-gapped agentic accounts payable layer on Stellar: reads invoices locally, verifies them against an internal vendor ledger, and stages USDC payments gated by on-chain Soroban policies and offline ML-DSA post-quantum sign-off.
+
+In everyday words: drop in a bill. An AI on your own computer reads it, plain code checks it against your supplier list, and a USDC payment is lined up on Stellar. **The money moves only after a person approves it on a phone that is kept offline.**
 
 Runs on the Stellar test network with Circle's test USDC.
 
@@ -22,7 +24,13 @@ Runs on the Stellar test network with Circle's test USDC.
 
 **The phone shows what the vault will do.** The vault never takes the signed text from the computer. It rebuilds it from its own supplier list and the lined-up payment (`contracts/vault/src/message.rs`). If a hacked computer showed the phone a different name or amount, the signature would not fit.
 
-**The AI is not trusted.** It only fills in four boxes: supplier, invoice number, total and currency. `server/checks.ts`, which has no AI in it, tests those against the document and the supplier list. Payment addresses are found by code using Stellar's built-in checksum, and money only ever goes to the address in the vault's list.
+**The AI works like a clerk, not a signatory.** The agent (`server/model.ts`) takes a bill step by step: it records the details, looks up the supplier, looks for an earlier payment, then asks to prepare the payment or stops. If its reading is rejected it can read the bill again. It is a small model running inside the app.
+
+**It can hold a bill back, but never wave one through.** `server/checks.ts`, which has no AI in it, runs every check again before anything is lined up. Payment addresses are found by code using Stellar's built-in checksum, and money only ever goes to the address in the vault's list.
+
+**Two copies of the vendor ledger must agree.** This computer keeps its own record of the suppliers the phone approved (`server/ledger.ts`), and the vault keeps one on Stellar. A supplier that is in only one of them is not paid.
+
+**The vault has its own policies,** enforced on Stellar whatever the computer says: approved suppliers only, a limit per payment and per day, each invoice number once, one supplier per address, and approvals that expire after 7 days.
 
 **The signature check is native.** Stellar's Protocol 30 added ML-DSA verification to contracts (CAP-87), and the vault calls it directly.
 
@@ -56,6 +64,7 @@ The phone app is the folder `dist/phone`: static files that need an `https://` a
 ```sh
 npm test                # checks, message format, QR codes, signatures
 npm run test:contract   # the vault (needs Rust)
+npm run test:attack     # tries to rob a live vault on the test network
 npm run samples && npm run test:e2e   # everything, on the test network, in Chrome
 ```
 

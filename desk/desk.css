@@ -46,6 +46,9 @@ form { display: grid; gap: 1rem; }
 .detail h1 { font-size: 1.75rem; }
 .detail.empty p { max-width: 55ch; }
 .working { color: var(--ink-soft); }
+.trail { display: grid; gap: 0.4rem; }
+.trail h2 { font-size: 1.05rem; }
+.trail ol { padding-left: 1.3rem; color: var(--ink-soft); }
 .checks { list-style: none; border-top: 1px solid var(--line); }
 .checks li { display: grid; grid-template-columns: 5.5rem 1fr; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
 .checks p { color: var(--ink-soft); overflow-wrap: anywhere; }

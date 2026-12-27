@@ -70,6 +70,7 @@ pub enum Error {
     UnknownPayment = 10,
     NotStaged = 11,
     Expired = 12,
+    AddressTaken = 13,
 }
 
 #[contractevent]

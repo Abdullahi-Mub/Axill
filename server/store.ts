@@ -3,16 +3,24 @@ import { join } from 'node:path';
 import type { Bill } from '../shared/api.ts';
 import { PATHS } from './config.ts';
 
+export interface LedgerEntry {
+  name: string;
+  payTo: string;
+  approvedAt: string;
+}
+
 interface Data {
   vault?: string;
   bills: Bill[];
+  /** The internal vendor ledger: every supplier record the phone has approved. */
+  ledger: LedgerEntry[];
 }
 
 const file = join(PATHS.data, 'desk.json');
 const files = join(PATHS.data, 'bills');
 mkdirSync(files, { recursive: true, mode: 0o700 });
 
-export const data: Data = read(file) ?? { bills: [] };
+export const data: Data = { bills: [], ledger: [], ...read<Partial<Data>>(file) };
 
 export function save() {
   writePrivate(file, JSON.stringify(data, null, 2));

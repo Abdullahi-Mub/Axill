@@ -17,8 +17,8 @@ function input(changes: Partial<CheckInput> = {}): CheckInput {
     fields: { supplier: 'Acme Design Limited', invoice: 'AD-7', amount: '22.00', currency: 'USDC' },
     correctedByHand: false,
     suppliers: [
-      { id: 1, name: 'ACME Design Ltd', payTo: acme, active: true },
-      { id: 2, name: 'Chidi Okafor', payTo: chidi, active: true },
+      { id: 1, name: 'ACME Design Ltd', payTo: acme, active: true, approvedAt: '2026-12-01' },
+      { id: 2, name: 'Chidi Okafor', payTo: chidi, active: true, approvedAt: '2026-12-01' },
     ],
     perPayment: 100n * USDC,
     perDay: 150n * USDC,
@@ -64,8 +64,13 @@ describe('stops', () => {
   it('unknown and removed suppliers', async () => {
     const text = billText().replace('Acme Design', 'Acme Billing');
     expect(await stoppedBy({ text, ...fields({ supplier: 'Acme Billing Limited' }) })).toBe('Unknown supplier');
-    const suppliers = [{ id: 1, name: 'Acme Design', payTo: acme, active: false }];
+    const suppliers = [{ id: 1, name: 'Acme Design', payTo: acme, active: false, approvedAt: '2026-12-01' }];
     expect(await stoppedBy({ suppliers })).toBe('Unknown supplier');
+  });
+
+  it('a supplier the vault lists but this ledger never recorded', async () => {
+    const suppliers = [{ ...input().suppliers[0]!, approvedAt: null }];
+    expect(await stoppedBy({ suppliers })).toBe('Ledger and vault disagree');
   });
 
   it('readings the document does not back up', async () => {
@@ -92,6 +97,11 @@ it('keeps checking the supplier when a person corrects the details', async () =>
   const typed = { ...fields({ amount: '23.00' }), correctedByHand: true };
   expect(await stoppedBy(typed)).toBeNull();
   expect(await stoppedBy({ ...typed, text: billText(thief) })).toBe('Payment address does not match');
+});
+
+it('drops hidden characters from the invoice number', async () => {
+  const hidden = { ...fields({ invoice: 'AD\u200b-7' }) };
+  expect((await checkBill(input(hidden))).payment?.invoice).toBe('AD-7');
 });
 
 it('finds addresses without inventing them', () => {

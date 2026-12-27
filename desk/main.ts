@@ -78,7 +78,7 @@ function draw() {
 }
 
 function drawTop(vault: VaultView | null) {
-  const tabs: [Tab, string][] = [['bills', 'Bills'], ['suppliers', 'Suppliers'], ['vault', 'Vault']];
+  const tabs: [Tab, string][] = [['bills', 'Bills'], ['suppliers', 'Vendor ledger'], ['vault', 'Vault']];
   top.replaceChildren(
     h('strong', { class: 'wordmark' }, 'Countersign'),
     h('nav', {}, ...(vault ? tabs : []).map(([id, label]) =>
@@ -174,8 +174,10 @@ function billDetail(bill: Bill) {
     bill.paymentId && bill.state !== 'stopped' && bill.state !== 'reading' ? paymentCheque(bill) : null,
     h('div', { class: 'actions' }, ...billActions(bill)),
     bill.state === 'reading'
-      ? h('p', { class: 'working', role: 'status' }, 'The local AI is reading this bill and checking it against your suppliers. This can take up to a minute.')
-      : checks(bill.steps),
+      ? h('p', { class: 'working', role: 'status' }, 'The AI agent is working on this bill, on this computer. This can take a minute or two.')
+      : null,
+    trail(bill.trail ?? []),
+    bill.state === 'reading' ? null : checks(bill.steps),
   );
 }
 
@@ -256,10 +258,15 @@ function billActions(bill: Bill): Node[] {
 
 const RESULTS: Record<Step['result'], string> = { ok: 'Passed', note: 'Note', stop: 'Stopped' };
 
+function trail(done: string[]) {
+  if (done.length === 0) return null;
+  return h('div', { class: 'trail' }, h('h2', {}, 'What the AI agent did'), h('ol', {}, ...done.map((line) => h('li', {}, line))));
+}
+
 function checks(steps: Step[]) {
   return h(
     'ol',
-    { class: 'checks' },
+    { class: 'checks', 'aria-label': 'Checks' },
     ...steps.map((step) =>
       h('li', { class: step.result }, h('span', { class: 'result' }, RESULTS[step.result]), h('div', {}, h('strong', {}, step.title), h('p', {}, step.detail))),
     ),
@@ -273,8 +280,8 @@ function suppliersPage(vault: VaultView) {
   return h(
     'section',
     { class: 'page' },
-    h('header', {}, h('h1', {}, 'Suppliers'), action('Add a supplier', async () => supplierForm(refresh))),
-    h('p', { class: 'lead' }, 'The vault holds this list and pays nobody else. Every change needs your offline phone.'),
+    h('header', {}, h('h1', {}, 'Vendor ledger'), action('Add a supplier', async () => supplierForm(refresh))),
+    h('p', { class: 'lead' }, 'Bills are checked against this list. The vault keeps its own copy and pays nobody else. Every change needs your offline phone.'),
     active.length > 0
       ? h('ul', { class: 'suppliers' }, ...active.map(supplierRow))
       : h('p', {}, 'No suppliers yet.'),
@@ -285,11 +292,22 @@ function supplierRow(row: SupplierRow) {
   return h(
     'li',
     {},
-    h('div', {}, h('strong', {}, row.name), addressText(row.payTo)),
+    h('div', {}, h('strong', {}, row.name), addressText(row.payTo), h('small', { class: row.approvedAt ? undefined : 'error' }, supplierHistory(row))),
     h('div', { class: 'actions' },
       action('Change', async () => supplierForm(refresh, row), 'plain'),
       action('Remove', () => approveOnPhone({ kind: 'removeSupplier', supplierId: row.id }, refresh), 'danger')),
   );
+}
+
+function supplierHistory(row: SupplierRow): string {
+  if (!row.approvedAt) {
+    return 'In the vault, but this computer has no record of its approval. Bills are stopped until you confirm the details and approve them again with Change.';
+  }
+  const paid = state.bills.filter((bill) => bill.state === 'paid' && bill.supplierId === row.id);
+  const total = paid.reduce((sum, bill) => sum + BigInt(bill.amount!), 0n);
+  const approved = new Date(row.approvedAt).toLocaleDateString([], { dateStyle: 'medium' });
+  const bills = paid.length === 1 ? '1 bill' : `${paid.length} bills`;
+  return `Approved ${approved}. ${paid.length > 0 ? `${bills} paid, ${formatAmount(total)} USDC in all.` : 'Nothing paid yet.'}`;
 }
 
 // ---- Vault -----------------------------------------------------------------

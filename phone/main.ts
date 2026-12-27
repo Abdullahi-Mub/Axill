@@ -146,6 +146,10 @@ function choosePasscode(seed: Uint8Array, practice: boolean) {
       error.textContent = 'The two passcodes are different.';
       return;
     }
+    if (navigator.onLine && !practice) {
+      error.textContent = 'This phone went online. Turn on airplane mode, then save the key.';
+      return;
+    }
     save.disabled = true;
     key = await keys.saveKey(seed, first.input.value, practice);
     seed.fill(0);
@@ -229,6 +233,7 @@ function review(bytes: Uint8Array, request: Request) {
   const form = h('form', {}, passcode.row, error, approve, button('Don’t approve', home, 'plain'));
   form.onsubmit = async (event) => {
     event.preventDefault();
+    if (navigator.onLine && !key!.practice) return review(bytes, request);
     approve.disabled = true;
     approve.textContent = 'Signing…';
     try {

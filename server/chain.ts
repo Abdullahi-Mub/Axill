@@ -25,7 +25,7 @@ import { read, writePrivate } from './store.ts';
 
 const server = new rpc.Server(NETWORK.rpc);
 const horizon = new Horizon.Server(NETWORK.horizon);
-const usdc = USDC.contractId(NETWORK.passphrase);
+export const usdc = USDC.contractId(NETWORK.passphrase);
 
 export const networkId = Uint8Array.from(hash(new TextEncoder().encode(NETWORK.passphrase)));
 
@@ -65,6 +65,7 @@ const REFUSALS = [
   'The vault does not know this payment.',
   'This payment is no longer waiting for approval.',
   'The approval window for this payment has passed. Cancel it and check the bill again.',
+  'This address already belongs to another supplier in the vault.',
 ];
 
 // ---- Reading the vault ----------------------------------------------------
@@ -80,9 +81,9 @@ export async function overview(vault: string): Promise<Overview> {
   };
 }
 
-export async function suppliers(vault: string): Promise<SupplierRow[]> {
+export async function suppliers(vault: string): Promise<Omit<SupplierRow, 'approvedAt'>[]> {
   const PAGE = 50;
-  const all: SupplierRow[] = [];
+  const all: Omit<SupplierRow, 'approvedAt'>[] = [];
   for (;;) {
     const page = await view(vault, 'suppliers', u32(all.length + 1), u32(PAGE));
     for (const row of page) {
@@ -247,7 +248,8 @@ async function view(contract: string, method: string, ...args: xdr.ScVal[]): Pro
   return result.result ? scValToNative(result.result.retval) : undefined;
 }
 
-function invoke(contract: string, method: string, ...args: xdr.ScVal[]) {
+/** Calls a contract as the operator. */
+export function invoke(contract: string, method: string, ...args: xdr.ScVal[]) {
   return submit(new Contract(contract).call(method, ...args));
 }
 
@@ -281,7 +283,7 @@ async function submitNow(operation: xdr.Operation): Promise<{ tx: string; value:
   if (sent.status !== 'PENDING' && sent.status !== 'DUPLICATE') {
     throw new Error(`Stellar did not accept the transaction: ${JSON.stringify(sent)}`);
   }
-  const result = await server.pollTransaction(sent.hash, { attempts: 45 });
+  const result = await patiently(() => server.pollTransaction(sent.hash, { attempts: 45 }));
   if (result.status === rpc.Api.GetTransactionStatus.NOT_FOUND) {
     throw new UserError('Stellar has not confirmed this yet. Wait a minute, then refresh before trying again.');
   }
@@ -334,8 +336,9 @@ function refusal(error: string): Error {
 
 async function ensureFunded() {
   try {
-    await server.getAccount(operator.publicKey());
-  } catch {
+    await patiently(() => server.getAccount(operator.publicKey()));
+  } catch (error) {
+    if (!/not found/i.test((error as Error).message)) throw error;
     await server.fundAddress(operator.publicKey());
   }
 }

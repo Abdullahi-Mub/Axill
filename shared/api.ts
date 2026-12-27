@@ -30,6 +30,8 @@ export interface Bill {
   /** Fields a person corrected are not checked against the document. */
   correctedByHand: boolean;
   steps: Step[];
+  /** What the AI agent did, in order. Empty when a person typed the details. */
+  trail: string[];
   supplierId?: number;
   supplierName?: string;
   payTo?: string;
@@ -45,6 +47,8 @@ export interface SupplierRow {
   name: string;
   payTo: string;
   active: boolean;
+  /** When the phone approved exactly these details, or null if this computer has no record of it. */
+  approvedAt: string | null;
 }
 
 export interface VaultView {
