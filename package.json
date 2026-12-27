@@ -1,0 +1,45 @@
+{
+  "name": "countersign",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "setup": "node scripts/get-model.ts && npm run build",
+    "build": "vite build --config vite.desk.ts && vite build --config vite.phone.ts",
+    "start": "node server/index.ts",
+    "phone": "vite preview --config vite.phone.ts --host 127.0.0.1 --port 4411",
+    "samples": "node scripts/make-samples.ts",
+    "test": "vitest run",
+    "test:contract": "cargo test",
+    "test:e2e": "node scripts/e2e.ts",
+    "typecheck": "tsc --noEmit",
+    "build:contract": "stellar contract build --package vault --out-dir contracts/wasm"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource/spline-sans-mono": "^6.0.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "@noble/hashes": "^2.5.1",
+    "@noble/post-quantum": "^0.8.1",
+    "@scure/bip39": "^2.5.0",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "jsqr": "^1.4.0",
+    "node-llama-cpp": "^3.22.5",
+    "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
