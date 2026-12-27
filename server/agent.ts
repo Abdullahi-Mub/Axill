@@ -7,10 +7,11 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { Bill, BillFields, Step } from '../shared/api.ts';
 import * as chain from './chain.ts';
-import { checkBill } from './checks.ts';
+import { checkBill, checkHistory, checkReading, checkSupplier, isStopped, type CheckInput } from './checks.ts';
 import { mediaTypeOf, readDocument } from './document.ts';
 import { UserError, explain } from './errors.ts';
-import { readFields } from './reader.ts';
+import * as ledger from './ledger.ts';
+import { runAgent } from './model.ts';
 import { billFile, data, save } from './store.ts';
 
 let queue: Promise<void> = Promise.resolve();
@@ -31,6 +32,7 @@ export function addBill(fileName: string, file: Uint8Array): Bill {
     fields: null,
     correctedByHand: false,
     steps: [],
+    trail: [],
   };
   writeFileSync(billFile(bill.id), file, { mode: 0o600 });
   data.bills.unshift(bill);
@@ -100,6 +102,7 @@ function enqueue(bill: Bill) {
 
 async function work(bill: Bill) {
   bill.steps = [];
+  bill.trail = [];
   try {
     await handle(bill, requireVault());
   } catch (error) {
@@ -127,20 +130,15 @@ async function handle(bill: Bill, vault: string) {
     Object.assign(bill, await readDocument(readFileSync(billFile(bill.id)), bill.mediaType));
     save();
   }
-  if (!bill.fields) {
-    bill.fields = await readFields(bill.text);
-    save();
-  }
-
   const [rules, suppliers, balance] = await Promise.all([
     chain.overview(vault),
-    chain.suppliers(vault),
+    ledger.suppliers(vault),
     chain.balance(vault),
   ]);
-  const { steps, payment } = await checkBill({
+  const input = (fields: BillFields): CheckInput => ({
     ...bill,
     ...rules,
-    fields: bill.fields,
+    fields,
     suppliers,
     balance,
     alreadyUsed: async (supplierId, invoice) => {
@@ -148,9 +146,20 @@ async function handle(bill: Bill, vault: string) {
       return id !== null && !(await isUnclaimed(vault, id));
     },
   });
+
+  // A person's typed details need no reading, so the agent has nothing to do.
+  const worry = bill.correctedByHand ? null : await letAgentWork(bill, input);
+  if (!bill.fields) throw new UserError('The AI could not make sense of this bill.');
+
+  // Every check runs here, whatever the agent looked at or decided.
+  const { steps, payment } = await checkBill(input(bill.fields));
   bill.steps = steps;
   if (!payment) {
     bill.state = 'stopped';
+    return;
+  }
+  if (worry) {
+    stop(bill, { result: 'stop', title: 'The AI wants you to look', detail: worry });
     return;
   }
 
@@ -176,6 +185,44 @@ async function handle(bill: Bill, vault: string) {
   save();
   bill.expiresAt = (await chain.payment(vault, id)).expiresAt;
 }
+
+/**
+ * Lets the AI work through the bill with its tools. Returns its reason if it
+ * chose to stop. The agent can hold a bill back, but never wave one through.
+ */
+async function letAgentWork(bill: Bill, input: (fields: BillFields) => CheckInput): Promise<string | null> {
+  const did = (what: string, steps: Step[]): string => {
+    const answer = steps.map((step) => `${step.result === 'stop' ? 'FAILED' : 'Passed'}: ${step.title}. ${step.detail}`);
+    bill.trail.push(`${what}: ${isStopped(steps) ? lowerFirst(steps.at(-1)!.title) : 'passed'}`);
+    save();
+    return answer.join('\n');
+  };
+  const NOT_READ = 'FAILED: use record_details first.';
+
+  bill.fields = null;
+  const outcome = await runAgent(bill.text, {
+    record(fields) {
+      const again = bill.fields !== null;
+      bill.fields = fields;
+      const steps = checkReading(input(fields));
+      return { accepted: !isStopped(steps), message: did(again ? 'Read the bill again' : 'Read the bill', steps) };
+    },
+    supplier() {
+      if (!bill.fields) return NOT_READ;
+      return did('Looked up the supplier', checkSupplier(input(bill.fields)).steps);
+    },
+    async history() {
+      if (!bill.fields) return NOT_READ;
+      const { supplier } = checkSupplier(input(bill.fields));
+      if (!supplier) return 'FAILED: the supplier has not passed check_supplier.';
+      return did('Looked for an earlier payment', await checkHistory(input(bill.fields), supplier));
+    },
+  });
+  bill.trail.push(outcome.decision === 'prepare' ? 'Asked to prepare the payment' : 'Decided to stop');
+  return outcome.decision === 'stop' ? outcome.reason || 'It gave no reason.' : null;
+}
+
+const lowerFirst = (text: string) => text[0]!.toLowerCase() + text.slice(1);
 
 /**
  * True for a payment that was lined up on Stellar but never recorded here,

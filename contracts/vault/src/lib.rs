@@ -46,6 +46,8 @@ enum Key {
     Payment(u64),
     /// (supplier, normalised invoice number) -> payment id
     Invoice(u32, Bytes),
+    /// Address -> the one supplier it has ever belonged to
+    Owner(Address),
     /// Total paid on a UTC day
     Spent(u64),
 }
@@ -186,13 +188,14 @@ impl Vault {
         verify(&env, &message::add_supplier(&env, nonce, &supplier), &signature);
 
         let id: u32 = get::<u32>(&env, &Key::SupplierCount) + 1;
+        claim_address(&env, &supplier.pay_to, id)?;
         env.storage().instance().set(&Key::SupplierCount, &id);
         put_supplier(&env, id, &supplier);
         Ok(id)
     }
 
-    /// Changes a supplier's name or address. The id stays the same, so invoice
-    /// numbers already used stay used.
+    /// Changes a supplier's name or address, or brings back a removed one. The id
+    /// stays the same, so invoice numbers already used stay used.
     pub fn update_supplier(
         env: Env,
         id: u32,
@@ -205,6 +208,7 @@ impl Vault {
         let supplier = Supplier { name, pay_to, active: true };
         let nonce = use_nonce(&env);
         verify(&env, &message::update_supplier(&env, nonce, id, &supplier), &signature);
+        claim_address(&env, &supplier.pay_to, id)?;
         put_supplier(&env, id, &supplier);
         Ok(())
     }
@@ -371,6 +375,19 @@ fn active_supplier(env: &Env, id: u32) -> Result<Supplier, Error> {
         return Err(Error::SupplierRemoved);
     }
     Ok(supplier)
+}
+
+/// An address belongs to one supplier for good, even after they are removed or
+/// move. Otherwise a paid invoice could be paid again under a second supplier id.
+fn claim_address(env: &Env, pay_to: &Address, id: u32) -> Result<(), Error> {
+    let key = Key::Owner(pay_to.clone());
+    match env.storage().persistent().get::<_, u32>(&key) {
+        Some(owner) if owner != id => Err(Error::AddressTaken),
+        _ => {
+            save(env, &key, &id);
+            Ok(())
+        }
+    }
 }
 
 fn put_supplier(env: &Env, id: u32, supplier: &Supplier) {

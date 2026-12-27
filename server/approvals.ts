@@ -7,6 +7,7 @@ import { decodeRequest, encodeRequest, type Action } from '../shared/message.ts'
 import { findBill, markPaid, requireVault } from './agent.ts';
 import * as chain from './chain.ts';
 import { UserError } from './errors.ts';
+import { recordApproved } from './ledger.ts';
 import { data } from './store.ts';
 
 /** Returns the bytes for the phone to sign, base64. */
@@ -41,12 +42,20 @@ async function toAction(
         throw new UserError('The supplier name must be 1 to 64 characters long.');
       }
       if (!chain.isPayable(payTo)) throw new UserError('That is not a valid Stellar address.');
+      if (/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(name)) {
+        throw new UserError('The supplier name has hidden characters in it. Type it instead of pasting it.');
+      }
       if (!(await chain.canReceiveUsdc(payTo))) {
         throw new UserError('This address can’t receive USDC yet. The supplier needs to add USDC to their wallet first.');
       }
-      return input.kind === 'addSupplier'
-        ? { kind: input.kind, nonce, name, payTo }
-        : { kind: input.kind, nonce, supplierId: input.supplierId, name, payTo };
+      const owner = (await chain.suppliers(vault)).find((row) => row.payTo === payTo);
+      if (input.kind === 'updateSupplier') {
+        return { kind: 'updateSupplier', nonce, supplierId: input.supplierId, name, payTo };
+      }
+      if (owner?.active) throw new UserError(`That address already belongs to ${owner.name}.`);
+      // A removed supplier comes back under their old number, with their invoice history.
+      if (owner) return { kind: 'updateSupplier', nonce, supplierId: owner.id, name, payTo };
+      return { kind: 'addSupplier', nonce, name, payTo };
     }
     case 'removeSupplier': {
       const row = (await chain.suppliers(vault)).find((row) => row.id === input.supplierId);
@@ -72,6 +81,9 @@ export async function deliver(request: string, signature: string): Promise<strin
   if (!signatureFits(approver, message, signed)) {
     throw new UserError('This approval is for a different request, or from a different phone.');
   }
+
+  // Recorded first: if the vault's answer is lost, the approval is still known.
+  if (action.kind === 'addSupplier' || action.kind === 'updateSupplier') recordApproved(action.name, action.payTo);
 
   switch (action.kind) {
     case 'pay': {

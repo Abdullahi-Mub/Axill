@@ -9,6 +9,7 @@ import { deliver, prepareRequest, readLimits, readPublicKey } from './approvals.
 import * as chain from './chain.ts';
 import { NETWORK, PATHS, PORT } from './config.ts';
 import { UserError, explain } from './errors.ts';
+import * as ledger from './ledger.ts';
 import { billFile, data, save } from './store.ts';
 
 const MAX_UPLOAD = 15 * 1024 * 1024;
@@ -60,7 +61,7 @@ async function state(): Promise<State> {
   if (!vault) return { vault: null, bills: [], explorer: NETWORK.explorer };
   const [rules, suppliers, balance] = await Promise.all([
     chain.overview(vault),
-    chain.suppliers(vault),
+    ledger.suppliers(vault),
     chain.balance(vault),
   ]);
   return {
