@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#12263a" />
+    <title>Security: Axill</title>
+    <meta name="description" content="What each part of Axill can and cannot do, what happens if one is compromised, and the limits you should know about." />
+    <meta property="og:title" content="Security: Axill" />
+    <meta property="og:description" content="What each part of Axill can and cannot do, what happens if one is compromised, and the limits you should know about." />
+    <link rel="icon" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <script type="module" src="./page.ts"></script>
+  </head>
+  <body>
+    <!-- header -->
+    <main id="main">
+      <section class="band title">
+        <h1>Built on the assumption that your computer gets hacked</h1>
+        <p>The computer that reads bills is online, so Axill gives it no power over money. That power sits with one key, on one phone, kept offline.</p>
+      </section>
+
+      <section class="band doc">
+        <h2>If something goes wrong</h2>
+        <div class="cases">
+          <article><h3>The computer is taken over</h3><p>It can line up payments to suppliers you already approved, cancel them, or show your phone false details. It can’t pay, add a supplier or raise a limit. False details produce a signature that doesn’t fit the vault’s records, so the vault refuses it.</p></article>
+          <article><h3>The AI misreads a bill</h3><p>Its reading is checked by code with no AI in it, against the bill’s own text and your supplier list. Payment addresses are found by code using Stellar’s built-in checksum. Money goes only to the address in the vault’s list.</p></article>
+          <article><h3>A supplier’s email is hijacked</h3><p>A bill with a new payment address is stopped. If someone asks you to change the address on file, the phone tells you to confirm it with the supplier by phone or in person.</p></article>
+          <article><h3>The phone is lost</h3><p>The key is locked with your passcode. Restore it on another phone from the 24 words you wrote on paper.</p></article>
+          <article><h3>Someone copies an approval</h3><p>Each signature fits one action, on one vault, on one network. It works once. Payment approvals expire after seven days.</p></article>
+          <article><h3>The supplier list is altered on the computer</h3><p>The computer keeps one record of the suppliers your phone approved, and the vault keeps another. A supplier that appears in only one is not paid.</p></article>
+        </div>
+      </section>
+
+      <section class="band sign">
+        <div>
+          <h2>What you see is what gets signed</h2>
+          <p>The vault never accepts the signed text from the computer. It writes that text again from its own supplier list and the payment it has lined up, then checks your phone’s signature against the result.</p>
+          <p>Change a single digit of the amount, or a letter of the name, and the signature no longer fits.</p>
+          <p><a href="./index.html#try">Try it</a></p>
+        </div>
+        <figure>
+          <figcaption>Every payment approval covers</figcaption>
+          <ul><li>The Stellar network</li><li>The vault’s address</li><li>The payment number</li><li>When the approval expires</li><li>The supplier’s number, name and address</li><li>The amount</li><li>The invoice number</li></ul>
+        </figure>
+      </section>
+
+      <section class="band doc limits-known">
+        <h2>Know the limits</h2>
+        <dl>
+          <div><dt>Not audited</dt><dd>Axill is locked to the Stellar test network for that reason. Don’t adapt it to hold real money before an independent audit.</dd></div>
+          <div><dt>A person can still approve a bad payment</dt><dd>Axill shows you what will happen. It can’t make you read it.</dd></div>
+          <div><dt>The 24 words can’t be replaced</dt><dd>A vault obeys one key for good. If the phone and the paper are both lost, the money can’t be moved.</dd></div>
+          <div><dt>Payments are public</dt><dd>Supplier names, invoice numbers and amounts are visible to anyone on Stellar.</dd></div>
+          <div><dt>Post-quantum covers the approval</dt><dd>The Stellar transaction that carries the approval is still signed the ordinary way.</dd></div>
+          <div><dt>Offline detection is a guide</dt><dd>The phone app refuses to use a real key while the browser reports a connection, but it can’t switch the radios off. Use airplane mode, and check Wi-Fi and Bluetooth.</dd></div>
+        </dl>
+      </section>
+    </main>
+    <!-- footer -->
+  </body>
+</html>
