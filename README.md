@@ -6,6 +6,8 @@ In everyday words: drop in a bill. An AI on your own computer reads it, plain co
 
 Runs on the Stellar test network with Circle's test USDC.
 
+**Website:** https://axill.vercel.app
+
 **Phone app, live:** https://axill-phone-weld.vercel.app (choose **Use a practice key** to look around)
 
 ## Proof on the test network
