@@ -68,11 +68,16 @@ The phone app is live at **https://axill-phone-weld.vercel.app**. Open it on a s
 
 To host your own copy, run `npm run build` and put the folder `dist/phone` on any static `https://` host.
 
+### The website
+
+The public site is in `site`: a landing page, Security and Get started. `npm run site` opens it at http://localhost:4412 while you edit. `npm run build:site` writes it to `dist/site`, which any static host can serve. The approval demo on the landing page signs with the same code as the phone.
+
 ## Tests
 
 ```sh
 npm test                # checks, message format, QR codes, signatures
-npm run test:contract   # the vault (needs Rust)
+npm run test:contract   # the vault's source (needs Rust)
+npm run test:wasm       # the same tests on the compiled vault that ships
 npm run test:attack     # tries to rob a live vault on the test network
 npm run samples && npm run test:e2e   # everything, on the test network, in Chrome
 ```
