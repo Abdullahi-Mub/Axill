@@ -1,3 +1,4 @@
+import '@fontsource-variable/host-grotesk/index.css';
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/spline-sans-mono/latin-400.css';
 import '../shared/ui/base.css';
@@ -81,7 +82,6 @@ function draw() {
 function drawTop(vault: VaultView | null) {
   const tabs: [Tab, string][] = [['bills', 'Bills'], ['suppliers', 'Vendor ledger'], ['vault', 'Vault']];
   top.replaceChildren(
-    h('strong', { class: 'wordmark' }, 'Axill'),
     h('nav', {}, ...(vault ? tabs : []).map(([id, label]) =>
       h('button', {
         type: 'button',
@@ -92,6 +92,7 @@ function drawTop(vault: VaultView | null) {
         },
       }, label),
     )),
+    h('strong', { class: 'wordmark' }, 'Axill'),
     h('p', { class: 'network' }, vault ? `${formatAmount(BigInt(vault.balance))} USDC in the vault` : '', h('span', {}, state.network.label)),
   );
 }
@@ -170,7 +171,7 @@ function emptyInbox() {
 function billDetail(bill: Bill) {
   return h(
     'section',
-    { class: 'detail' },
+    { class: `detail ${bill.state}` },
     h('header', {}, h('h1', {}, headline(bill)), h('a', { href: `/api/bills/${bill.id}/file`, target: '_blank' }, bill.fileName)),
     bill.paymentId && bill.state !== 'stopped' && bill.state !== 'reading' ? paymentCheque(bill) : null,
     h('div', { class: 'actions' }, ...billActions(bill)),

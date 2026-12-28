@@ -16,7 +16,7 @@ reveal();
 
 type Payment = Extract<Action, { kind: 'pay' }>;
 
-const VAULT = 'CDJME4VNBL7EFEDQ2L53FRXSBVIVGYL2BTTFVAQBM5ACH3PSH4HTUCZL';
+const VAULT = 'CBG2D6W5SF5TGUFG7FUQ22IOKOMKVUVXDFZ6MTYSCPSK5KMOXCXDHYOI';
 const honest: Payment = {
   kind: 'pay',
   id: 1n,

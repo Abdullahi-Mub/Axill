@@ -1,14 +1,4 @@
-/* The public website: white space, light type, and one blue. */
-:root {
-  --ink: #0a0a0b;
-  --ink-soft: #6d6d72;
-  --paper: #fff;
-  --line: #e7e7ea;
-  --blue: #2f7af5;
-  --link: #1a5fd6;
-  --bad: #d92d20;
-  --glow: 47 122 245;
-}
+/* The public website: white space, light type, and one blue. Colours are in shared/ui/base.css. */
 html { scroll-behavior: smooth; }
 body { overflow-x: clip; background: #fff; color: var(--ink); font: 380 1.0625rem/1.55 'Host Grotesk Variable', system-ui, sans-serif; }
 .band { padding: clamp(4rem, 9vw, 8rem) max(5vw, 1.25rem, calc((100vw - 72rem) / 2)); }
