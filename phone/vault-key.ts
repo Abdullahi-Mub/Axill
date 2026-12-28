@@ -7,7 +7,7 @@ import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { fromBase64, toBase64 } from '../shared/bytes.ts';
 import { publicKeyFrom, sign } from '../shared/key.ts';
 
-const STORE = 'countersign-key';
+const STORE = 'axill-key';
 const ROUNDS = 600_000;
 
 export interface SavedKey {

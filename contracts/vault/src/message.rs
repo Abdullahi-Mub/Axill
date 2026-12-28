@@ -23,7 +23,7 @@ use soroban_sdk::{Address, Bytes, Env, String};
 use crate::types::{Limits, Payment, Supplier};
 
 /// ML-DSA context string. Stops a signature made for another app being used here.
-pub const CONTEXT: &[u8] = b"countersign/v1";
+pub const CONTEXT: &[u8] = b"axill/v1";
 
 const PAY: u8 = 1;
 const ADD_SUPPLIER: u8 = 2;

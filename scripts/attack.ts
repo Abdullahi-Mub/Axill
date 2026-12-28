@@ -10,7 +10,7 @@ import { Address, nativeToScVal } from '@stellar/stellar-sdk';
 import { publicKeyFrom, sign } from '../shared/key.ts';
 import { decodeRequest, encodeRequest, type Action } from '../shared/message.ts';
 
-process.env.COUNTERSIGN_DATA = mkdtempSync(join(tmpdir(), 'countersign-attack-'));
+process.env.AXILL_DATA = mkdtempSync(join(tmpdir(), 'axill-attack-'));
 const chain = await import('../server/chain.ts');
 
 const USDC = 10_000_000n;
