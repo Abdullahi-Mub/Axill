@@ -1,18 +1,17 @@
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/host-grotesk/index.css';
 import '@fontsource/spline-sans-mono/latin-400.css';
 import '../shared/ui/base.css';
 import './phone.css';
 import { formatAmount } from '../shared/amount.ts';
-import { fromBase64, toHex } from '../shared/bytes.ts';
+import { fromBase64 } from '../shared/bytes.ts';
 import { fingerprint } from '../shared/key.ts';
 import { decodeRequest, type Action, type Request } from '../shared/message.ts';
+import { networkOf, overCap, type Network } from '../shared/networks.ts';
 import { cheque } from '../shared/ui/cheque.ts';
 import { addressText, field, h } from '../shared/ui/dom.ts';
 import { qrPlayer, qrScanner } from '../shared/ui/qr.ts';
 import * as keys from './vault-key.ts';
 
-/** SHA-256 of the test network's passphrase. Other networks are refused. */
-const TEST_NETWORK = 'cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472';
 const MIN_PASSCODE = 8;
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -182,6 +181,7 @@ function home() {
     text('Press Approve on your computer, then scan the code it shows.'),
     button('Scan a request', scan),
     button('Show my key to a computer', showPublicKey, 'plain'),
+    key.vault ? h('p', { class: 'vault' }, 'Approves for vault ', addressText(key.vault)) : null,
     h('details', { class: 'erase' }, h('summary', {}, 'Erase this phone'), text('Without your 24 words, the money in the vault can never be moved again.'), button('Erase the key', () => {
       keys.eraseKey();
       key = null;
@@ -205,7 +205,15 @@ function scan() {
 
 function readRequest(bytes: Uint8Array): Request {
   const request = decodeRequest(bytes);
-  if (toHex(request.networkId) !== TEST_NETWORK) throw new Error('This request is for a network this app doesn’t support.');
+  const network = networkOf(request.networkId);
+  if (!network) throw new Error('This request is for a network this app doesn’t support.');
+  if (network.real && key!.practice) throw new Error('This request moves real money. A practice key can’t approve it.');
+  const { action } = request;
+  const tooMuch =
+    action.kind === 'pay' ? overCap(network, action.amount, 0n)
+    : action.kind === 'setLimits' ? overCap(network, action.perPayment, action.perDay)
+    : null;
+  if (tooMuch) throw new Error(tooMuch);
   if (key!.vault && key!.vault !== request.vault) {
     throw new Error('This request is for a different vault. This phone only approves for the vault it first approved for.');
   }
@@ -246,15 +254,18 @@ function review(bytes: Uint8Array, request: Request) {
       approve.textContent = 'Approve';
     }
   };
+  const network = networkOf(request.networkId)!;
   show(
-    ...describe(request.action),
+    h('p', { class: network.real ? 'network real' : 'network' }, network.real ? 'Real money' : 'Test network. Not real money.'),
+    ...describe(request.action, network),
     h('p', { class: 'vault' }, 'From vault ', addressText(request.vault)),
     key!.vault ? null : h('p', { class: 'aside' }, 'This is your first approval. From now on this phone will only approve for this vault, so check the address matches your computer.'),
     form,
   );
 }
 
-function describe(action: Action): (Node | null)[] {
+function describe(action: Action, network: Network): (Node | null)[] {
+  const memo = network.real ? text('It must be the supplier’s own wallet, not an exchange’s deposit address. The vault can’t send the memo an exchange needs.') : null;
   switch (action.kind) {
     case 'pay':
       return [
@@ -263,9 +274,9 @@ function describe(action: Action): (Node | null)[] {
         text(`Approve before ${new Date(Number(action.expiresAt) * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}. Is this who you mean to pay, and the right amount?`),
       ];
     case 'addSupplier':
-      return [title('Add this supplier?'), supplier(action), text('Your vault will be able to pay this address. Confirm it with the supplier by phone or in person, not from a bill.')];
+      return [title('Add this supplier?'), supplier(action), text('Your vault will be able to pay this address. Confirm it with the supplier by phone or in person, not from a bill.'), memo];
     case 'updateSupplier':
-      return [title(`Change supplier ${action.supplierId} to this?`), supplier(action), text('Changed payment details are a common trick. Confirm this with the supplier by phone or in person.')];
+      return [title(`Change supplier ${action.supplierId} to this?`), supplier(action), text('Changed payment details are a common trick. Confirm this with the supplier by phone or in person.'), memo];
     case 'removeSupplier':
       return [title('Remove this supplier?'), supplier(action), text('Your vault will stop paying them.')];
     case 'setLimits':

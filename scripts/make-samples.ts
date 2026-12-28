@@ -2,6 +2,7 @@
  * Makes two practice suppliers on the test network and a set of bills from
  * them, some honest and some not. Files go to samples/.
  */
+import './test-network-only.ts';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { BASE_FEE, Keypair, Operation, TransactionBuilder, rpc } from '@stellar/stellar-sdk';

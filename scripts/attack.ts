@@ -2,6 +2,7 @@
  * Sets up a real vault on the test network, then tries to rob it in every way a
  * hacked computer could. Each attempt must be refused and move no money.
  */
+import './test-network-only.ts';
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -159,8 +159,35 @@ export async function setLimits(vault: string, perPayment: bigint, perDay: bigin
 
 // ---- Setting up -----------------------------------------------------------
 
+/** ML-DSA checks came to contracts in this protocol (CAP-87). */
+const FIRST_PROTOCOL = 30;
+
+/** Throws unless the server we talk to is on the right network and can run the vault. */
+export async function checkNetwork() {
+  const { passphrase, protocolVersion } = await patiently(() => server.getNetwork());
+  if (passphrase !== NETWORK.passphrase) {
+    throw new UserError(`The Stellar server at ${new URL(NETWORK.rpc).host} is for a different network.`);
+  }
+  if (Number(protocolVersion) < FIRST_PROTOCOL) {
+    throw new UserError(`This Stellar network runs protocol ${protocolVersion}. The vault needs ${FIRST_PROTOCOL} or newer.`);
+  }
+}
+
+/** The desk's own account, which pays Stellar's fees. Its XLM is null until it exists. */
+export async function feeAccount(): Promise<{ address: string; xlm: string | null }> {
+  const address = operator.publicKey();
+  try {
+    const { balances } = await horizon.loadAccount(address);
+    return { address, xlm: balances.find((line) => line.asset_type === 'native')?.balance ?? '0' };
+  } catch (error) {
+    if ((error as { response?: { status?: number } }).response?.status === 404) return { address, xlm: null };
+    throw error;
+  }
+}
+
 /** Puts a new vault on Stellar, tied to the phone's public key for good. */
 export async function createVault(approver: Uint8Array, perPayment: bigint, perDay: bigint): Promise<string> {
+  await checkNetwork();
   await ensureFunded();
   const wasm = readFileSync(PATHS.wasm);
   await submit(Operation.uploadContractWasm({ wasm }));
@@ -181,6 +208,7 @@ export async function createVault(approver: Uint8Array, perPayment: bigint, perD
 
 /** Buys testnet USDC with free testnet XLM and puts it in the vault. */
 export async function addTestUsdc(vault: string, amount: bigint): Promise<string> {
+  if (NETWORK.real) throw new UserError('Test USDC exists only on the test network.');
   await ensureFunded();
   const wanted = toDecimalString(amount);
   const { records } = await horizon
@@ -280,6 +308,7 @@ async function submitNow(operation: xdr.Operation): Promise<{ tx: string; value:
     if (answer.status === 'TRY_AGAIN_LATER') throw BUSY;
     return answer;
   });
+  if (/insufficientbalance/i.test(JSON.stringify(sent.errorResult ?? ''))) throw new UserError(needsXlm());
   if (sent.status !== 'PENDING' && sent.status !== 'DUPLICATE') {
     throw new Error(`Stellar did not accept the transaction: ${JSON.stringify(sent)}`);
   }
@@ -295,7 +324,7 @@ async function submitNow(operation: xdr.Operation): Promise<{ tx: string; value:
 
 const BUSY = { code: -32004 };
 
-/** The public test network is often busy for a moment. Waits and asks again. */
+/** Public Stellar servers are often busy for a moment. Waits and asks again. */
 async function patiently<T>(ask: () => Promise<T>): Promise<T> {
   for (const wait of [500, 1500, 4000]) {
     try {
@@ -310,7 +339,7 @@ async function patiently<T>(ask: () => Promise<T>): Promise<T> {
     return await ask();
   } catch (error) {
     if ((error as { code?: unknown }).code !== BUSY.code) throw error;
-    throw new UserError('The Stellar test network is busy. Try again in a minute.');
+    throw new UserError('Stellar is busy. Try again in a minute.');
   }
 }
 
@@ -339,9 +368,12 @@ async function ensureFunded() {
     await patiently(() => server.getAccount(operator.publicKey()));
   } catch (error) {
     if (!/not found/i.test((error as Error).message)) throw error;
+    if (NETWORK.real) throw new UserError(needsXlm());
     await server.fundAddress(operator.publicKey());
   }
 }
+
+const needsXlm = () => `This computer’s Stellar account needs more XLM to pay the network’s fees. Send some to ${operator.publicKey()}.`;
 
 function loadOperator(): Keypair {
   const path = join(PATHS.data, 'operator.json');

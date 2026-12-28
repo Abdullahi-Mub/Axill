@@ -64,7 +64,15 @@ export interface VaultView {
 export interface State {
   vault: VaultView | null;
   bills: Bill[];
-  explorer: string;
+  network: {
+    label: string;
+    real: boolean;
+    explorer: string;
+    /** The folder holding this computer's keys and records. */
+    backup: string;
+  };
+  /** The account that pays Stellar's fees, when a person has to fill it. */
+  fees: { address: string; xlm: string | null } | null;
 }
 
 export type ActionInput =
