@@ -11,14 +11,14 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from 'playwright-core';
 
-const samples = process.env.COUNTERSIGN_SAMPLES ?? fileURLToPath(new URL('../samples', import.meta.url));
+const samples = process.env.AXILL_SAMPLES ?? fileURLToPath(new URL('../samples', import.meta.url));
 const shots = process.env.E2E_SHOTS;
 const PASSCODE = 'correct horse';
 const DESK = 'http://localhost:4420';
 const PHONE = 'http://localhost:4421';
 
 const [, , , brightpath = '', , , okafor = ''] = readFileSync(join(samples, 'suppliers.txt'), 'utf8').split('\n');
-const env = { ...process.env, PORT: '4420', COUNTERSIGN_DATA: mkdtempSync(join(tmpdir(), 'countersign-')) };
+const env = { ...process.env, PORT: '4420', AXILL_DATA: mkdtempSync(join(tmpdir(), 'axill-')) };
 const servers = [
   spawn('node', ['server/index.ts'], { env, stdio: ['ignore', 'ignore', 'inherit'] }),
   spawn('npx', ['vite', 'preview', '--config', 'vite.phone.ts', '--port', '4421', '--strictPort'], { stdio: 'ignore', detached: true }),

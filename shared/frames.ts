@@ -3,7 +3,7 @@
  * code is cut into frames that play in a loop; the scanner collects them in any
  * order.
  *
- * Frame: CS1 . type . number . count . checksum of the whole . base64 part
+ * Frame: AX1 . type . number . count . checksum of the whole . base64 part
  */
 import { fromBase64, toBase64 } from './bytes.ts';
 
@@ -18,7 +18,7 @@ export function toFrames(type: FrameType, bytes: Uint8Array): string[] {
   const count = Math.ceil(body.length / PART);
   const sum = checksum(bytes);
   return Array.from({ length: count }, (_, i) =>
-    ['CS1', CODES[type], i + 1, count, sum, body.slice(i * PART, (i + 1) * PART)].join('.'),
+    ['AX1', CODES[type], i + 1, count, sum, body.slice(i * PART, (i + 1) * PART)].join('.'),
   );
 }
 
@@ -38,7 +38,7 @@ export class FrameCollector {
 
   /** Returns the bytes once the last missing frame arrives. Ignores other codes. */
   add(frame: string): Uint8Array<ArrayBuffer> | null {
-    const match = /^CS1\.([KRS])\.(\d+)\.(\d+)\.([0-9a-f]{8})\.([A-Za-z0-9+/=]+)$/.exec(frame.trim());
+    const match = /^AX1\.([KRS])\.(\d+)\.(\d+)\.([0-9a-f]{8})\.([A-Za-z0-9+/=]+)$/.exec(frame.trim());
     if (!match) return null;
     const [, code, number, total, sum, part] = match as unknown as string[];
     const index = Number(number) - 1;

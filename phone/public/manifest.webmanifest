@@ -1,6 +1,6 @@
 {
-  "name": "Countersign phone",
-  "short_name": "Countersign",
+  "name": "Axill phone",
+  "short_name": "Axill",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#dfe9e7",

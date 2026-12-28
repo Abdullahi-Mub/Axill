@@ -80,7 +80,7 @@ function draw() {
 function drawTop(vault: VaultView | null) {
   const tabs: [Tab, string][] = [['bills', 'Bills'], ['suppliers', 'Vendor ledger'], ['vault', 'Vault']];
   top.replaceChildren(
-    h('strong', { class: 'wordmark' }, 'Countersign'),
+    h('strong', { class: 'wordmark' }, 'Axill'),
     h('nav', {}, ...(vault ? tabs : []).map(([id, label]) =>
       h('button', {
         type: 'button',

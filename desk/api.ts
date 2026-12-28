@@ -6,7 +6,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`/api/${path}`, init);
   } catch {
-    throw new Error('Countersign isn’t running on this computer. Start it again with "npm start".');
+    throw new Error('Axill isn’t running on this computer. Start it again with "npm start".');
   }
   const result = await response.json();
   if (!response.ok) throw new Error(result.error);

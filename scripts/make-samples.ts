@@ -8,7 +8,7 @@ import { BASE_FEE, Keypair, Operation, TransactionBuilder, rpc } from '@stellar/
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { NETWORK, USDC } from '../server/config.ts';
 
-const folder = process.env.COUNTERSIGN_SAMPLES ?? fileURLToPath(new URL('../samples', import.meta.url));
+const folder = process.env.AXILL_SAMPLES ?? fileURLToPath(new URL('../samples', import.meta.url));
 
 interface SampleBill {
   file: string;

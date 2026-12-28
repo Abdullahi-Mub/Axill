@@ -156,6 +156,6 @@ async function json<T>(request: IncomingMessage): Promise<T> {
 
 // Only this computer can connect.
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Countersign is running at http://localhost:${PORT}`);
+  console.log(`Axill is running at http://localhost:${PORT}`);
   agent.resume();
 });

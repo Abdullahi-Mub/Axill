@@ -1,10 +1,15 @@
-# Countersign
+# Axill
 
 An air-gapped agentic accounts payable layer on Stellar: reads invoices locally, verifies them against an internal vendor ledger, and stages USDC payments gated by on-chain Soroban policies and offline ML-DSA post-quantum sign-off.
 
 In everyday words: drop in a bill. An AI on your own computer reads it, plain code checks it against your supplier list, and a USDC payment is lined up on Stellar. **The money moves only after a person approves it on a phone that is kept offline.**
 
 Runs on the Stellar test network with Circle's test USDC.
+
+## Proof on the test network
+
+- Vault contract: [`CDX4GVO3AOG4K4E4WTES7Q7VQKFF3SDWUMTVCKUY6EA73BYNZNPPDX5T`](https://stellar.expert/explorer/testnet/contract/CDX4GVO3AOG4K4E4WTES7Q7VQKFF3SDWUMTVCKUY6EA73BYNZNPPDX5T)
+- A bill it paid, after an ML-DSA approval: [`2016b6b086295fa0c75c679b0d8279053f71083f08e72f555f7351e080caebfa`](https://stellar.expert/explorer/testnet/tx/2016b6b086295fa0c75c679b0d8279053f71083f08e72f555f7351e080caebfa)
 
 ## How it fits together
 

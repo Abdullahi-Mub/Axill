@@ -5,7 +5,7 @@
  */
 
 /** ML-DSA context string, so a signature made for another app is useless here. */
-export const CONTEXT = new TextEncoder().encode('countersign/v1');
+export const CONTEXT = new TextEncoder().encode('axill/v1');
 
 export interface Supplier {
   name: string;

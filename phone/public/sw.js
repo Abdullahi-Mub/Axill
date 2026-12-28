@@ -1,5 +1,5 @@
 // Keeps the whole app on the phone, so it opens with every radio switched off.
-const CACHE = 'countersign-1';
+const CACHE = 'axill-1';
 const FILES = ['./', 'manifest.webmanifest', 'icon.svg', 'icon.png'];
 
 self.addEventListener('install', (event) => {
