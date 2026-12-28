@@ -38,6 +38,7 @@
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
+    "@fontsource-variable/host-grotesk": "^6.0.0",
     "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "pdf-lib": "^1.17.1",

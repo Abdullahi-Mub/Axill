@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#2340c8" />
+    <meta name="theme-color" content="#ffffff" />
     <title>Axill: air-gapped accounts payable on Stellar</title>
     <meta name="description" content="An accounts payable agent that reads invoices on your own computer, checks them against your vendor ledger, and pays in USDC on Stellar only when an offline phone signs with post-quantum ML-DSA." />
     <meta property="og:title" content="Axill: air-gapped accounts payable on Stellar" />
@@ -21,36 +21,23 @@
     <main id="main">
       <section class="band hero">
         <h1><span>AI reads the bills.</span> <span>You hold the pen.</span></h1>
-        <div class="pitch">
-          <p>Axill is an air-gapped accounts payable agent on Stellar. It reads invoices on your own computer, checks them against your vendor ledger, and lines up USDC payments. Each one waits for a post-quantum signature from a phone that stays offline.</p>
-          <p class="actions">
-            <a class="button light" href="#journey">Follow one bill</a>
-            <a class="button outline" href="#try">Try to rob it</a>
-          </p>
-        </div>
-        <div class="stage">
-          <div class="sides" aria-hidden="true">
-            <p><b>Your computer</b> Online. Can’t pay.</p>
-            <p><b>Your phone</b> Offline. Must sign.</p>
-          </div>
-          <div class="cut hero-note" role="img" aria-label="A banknote-style payment cut in two. The computer’s half says pay Brightpath Design 4.50 USDC for invoice BD-2041. The phone’s half carries the signature.">
-            <div class="half left">
-              <div class="print">
-                <p class="no">No. 0001</p>
-                <p class="payee"><span>Pay</span><strong>Brightpath Design</strong></p>
-                <p class="sum"><strong>4.50</strong> USDC</p>
-                <p class="for">For invoice BD-2041</p>
+        <p>An air-gapped accounts payable agent on Stellar. No USDC moves until your offline phone signs.</p>
+        <p class="actions"><a class="button" href="#journey">Follow one bill</a><a class="button soft" href="#try">Try to rob it</a></p>
+        <div class="frame">
+          <div class="card">
+            <div class="face">
+              <div class="cut hero-note" role="img" aria-label="One payment cut in two. The computer’s half says pay Brightpath Design 4.50 USDC. The phone’s half carries the signature.">
+                <div class="half left"><div class="print">
+                  <p class="side"><b>Your computer</b> Online. Can’t pay.</p>
+                  <p class="payee"><span>Pay</span><strong>Brightpath Design</strong><em>4.50 USDC</em></p>
+                </div></div>
+                <div class="half right"><div class="print">
+                  <p class="side"><b>Your phone</b> Offline. Must sign.</p>
+                  <div class="signature"><svg viewBox="0 0 330 120" fill="none"><path pathLength="1" d="M12 88C48 40 92 2 98 16c7 17-52 82-30 86 24 4 46-58 66-56 17 2-9 44 10 47 21 3 24-40 42-39 15 1-5 36 11 37 17 1 24-31 39-29 12 2 1 23 14 23 22 0 38-14 68-17"/></svg><p>Post-quantum signature</p></div>
+                </div></div>
               </div>
             </div>
-            <div class="half right">
-              <div class="print">
-                <p class="no">ML-DSA-44</p>
-                <div class="signature">
-                  <svg viewBox="0 0 330 120" fill="none"><path pathLength="1" d="M12 88C48 40 92 2 98 16c7 17-52 82-30 86 24 4 46-58 66-56 17 2-9 44 10 47 21 3 24-40 42-39 15 1-5 36 11 37 17 1 24-31 39-29 12 2 1 23 14 23 22 0 38-14 68-17"/></svg>
-                  <p>Signed on the offline phone</p>
-                </div>
-              </div>
-            </div>
+            <p class="strip" id="live"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.1 7.4 4.6 10.9 12 12-7.4 1.1-10.9 4.6-12 12-1.1-7.4-4.6-10.9-12-12C7.4 10.9 10.9 7.4 12 0z"/></svg><b>Paid 4.50 USDC</b><span>Settled on Stellar</span><span>BD-2041</span></p>
           </div>
         </div>
       </section>
@@ -60,57 +47,56 @@
           <div class="track">
             <article class="stop read reveal">
               <div class="words">
-                <h2>A bill lands, and the AI reads it</h2>
-                <p>A model running on your computer finds the supplier, the invoice number, the total and the address. Nothing is sent to an AI service.</p>
-                <p>Then plain code takes over. It checks each detail against your vendor ledger, and a payment is lined up only if all of them pass.</p>
-                <p class="fact">Qwen3.5 2B, running locally</p>
+                <h2>It reads the bill</h2>
+                <p>A 2B-parameter model on your own computer finds the supplier, invoice number, total and address. Nothing goes to an AI service.</p>
+                <p>Plain code then checks every detail against your vendor ledger.</p>
               </div>
-              <div class="scene">
-                <div class="paper"><img src="./images/1-honest-bill.webp" width="1144" height="809" alt="Invoice BD-2041 from Brightpath Design Ltd for 4.50 USDC" /><i class="mark" style="left:2.33%;top:5.11%;width:42.33%;height:6.73%"></i><i class="mark" style="left:2.33%;top:19.26%;width:25.77%;height:4.45%"></i><i class="mark" style="left:82.72%;top:58.71%;width:14.31%;height:4.95%"></i><i class="mark" style="left:2.33%;top:77.69%;width:70.17%;height:4.20%"></i></div>
-                <img class="screen" src="./images/desk-ready.webp" width="1200" height="750" alt="Axill on the computer: the agent’s steps, and five checks that all passed" />
-              </div>
+              <div class="scene frame"><div class="card">
+                <div class="face paper"><img src="./images/1-honest-bill.webp" width="1144" height="809" alt="Invoice BD-2041 from Brightpath Design Ltd for 4.50 USDC" /><i class="mark" style="left:2.33%;top:5.11%;width:42.33%;height:6.73%"></i><i class="mark" style="left:2.33%;top:19.26%;width:25.77%;height:4.45%"></i><i class="mark" style="left:82.72%;top:58.71%;width:14.31%;height:4.95%"></i><i class="mark" style="left:2.33%;top:77.69%;width:70.17%;height:4.20%"></i></div>
+                <p class="strip"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.1 7.4 4.6 10.9 12 12-7.4 1.1-10.9 4.6-12 12-1.1-7.4-4.6-10.9-12-12C7.4 10.9 10.9 7.4 12 0z"/></svg><b>5 checks passed</b><span class="busy">Needs your phone</span><span>BD-2041</span></p>
+              </div></div>
             </article>
 
             <article class="stop gap reveal">
               <div class="words">
                 <h2>Only light crosses the gap</h2>
-                <p>The phone has no connection to steal through. The computer shows the payment as a code, and the phone films it. The signature comes back the same way.</p>
+                <p>The phone has no connection to attack. Your computer shows the payment as a code, and the phone films it. The signature comes back the same way.</p>
               </div>
               <div class="codes">
-                <figure><canvas id="code-out" role="img" aria-label="Code carrying the payment to the phone"></canvas><figcaption><b>Going out</b> The exact payment: who, how much, which invoice</figcaption></figure>
-                <figure><canvas id="code-back" role="img" aria-label="Moving code carrying the signature back"></canvas><figcaption><b>Coming back</b> A 2,420-byte signature, too big for one code, so it plays as several</figcaption></figure>
+                <figure><div class="frame"><div class="card"><div class="face"><canvas id="code-out" role="img" aria-label="Code carrying the payment to the phone"></canvas></div></div></div><figcaption><b>Going out</b> Who, how much, which invoice</figcaption></figure>
+                <figure><div class="frame"><div class="card"><div class="face"><canvas id="code-back" role="img" aria-label="Moving code carrying the signature back"></canvas></div></div></div><figcaption><b>Coming back</b> A 2,420-byte signature, played as several codes</figcaption></figure>
               </div>
             </article>
 
             <article class="stop sign-here reveal">
               <div class="words">
-                <h2>A person signs, in airplane mode</h2>
-                <p>The phone shows who gets paid and how much, from the same bytes it is about to sign. A passcode unlocks the key, and the key never leaves the phone.</p>
-                <p>The signature is ML-DSA, the NIST standard designed to hold up against quantum computers.</p>
-                <p class="fact">ML-DSA-44, FIPS 204</p>
+                <h2>You sign, in airplane mode</h2>
+                <p>The phone shows who gets paid from the same bytes it is about to sign. The key never leaves it.</p>
+                <p>The signature is ML-DSA-44, a NIST standard designed to hold up against quantum computers.</p>
               </div>
               <div class="phones">
-                <img src="./images/phone-review.webp" width="780" height="1688" alt="The phone asks: Pay this? 4.50 USDC to Brightpath Design for invoice BD-2041" />
-                <img src="./images/phone-signed.webp" width="780" height="1688" alt="The phone shows the approval as a code for the computer" />
+                <div class="frame"><img src="./images/phone-review.webp" width="780" height="1688" alt="The phone asks: Pay this? 4.50 USDC to Brightpath Design for invoice BD-2041" /></div>
+                <div class="frame"><img src="./images/phone-signed.webp" width="780" height="1688" alt="The phone shows the approval as a code for the computer" /></div>
               </div>
             </article>
 
             <article class="stop settle reveal">
               <div class="words">
-                <h2>The vault checks, then pays</h2>
-                <p>A Soroban contract holds the USDC. It rebuilds the payment from its own records and checks the signature against that. Only then does the money move.</p>
-                <p>This is the same bill, really paid on the Stellar test network.</p>
+                <h2>The vault pays</h2>
+                <p>A Soroban contract holds the USDC. It rebuilds the payment from its own records and checks your signature against that.</p>
+                <p>This is that bill, paid on the Stellar test network.</p>
               </div>
-              <div class="receipt">
-                <p class="big">4.50 <span>USDC</span></p>
-                <dl>
-                  <div><dt>Paid to</dt><dd>Brightpath Design</dd></div>
-                  <div><dt>Invoice</dt><dd>BD-2041</dd></div>
-                  <div><dt>From vault</dt><dd><a class="hex" href="https://stellar.expert/explorer/testnet/contract/CDJME4VNBL7EFEDQ2L53FRXSBVIVGYL2BTTFVAQBM5ACH3PSH4HTUCZL">CDJME4VNBL7EFEDQ2L53FRXSBVIVGYL2BTTFVAQBM5ACH3PSH4HTUCZL</a></dd></div>
-                  <div><dt>Transaction</dt><dd><a class="hex" href="https://stellar.expert/explorer/testnet/tx/4a2b18ff65a0c222b98082bbf24437c4d0135555c27cd5c1b76ec580c035898f">4a2b18ff65a0c222b98082bbf24437c4d0135555c27cd5c1b76ec580c035898f</a></dd></div>
-                </dl>
-                <a class="button solid" href="https://stellar.expert/explorer/testnet/tx/4a2b18ff65a0c222b98082bbf24437c4d0135555c27cd5c1b76ec580c035898f">Check it on Stellar</a>
-              </div>
+              <div class="receipt frame"><div class="card">
+                <div class="face">
+                  <p class="big">4.50 <span>USDC</span></p>
+                  <dl>
+                    <div><dt>Paid to</dt><dd>Brightpath Design</dd></div>
+                    <div><dt>Vault</dt><dd class="hex">CDJME4VNBL7EFEDQ2L53FRXSBVIVGYL2BTTFVAQBM5ACH3PSH4HTUCZL</dd></div>
+                    <div><dt>Transaction</dt><dd class="hex">4a2b18ff65a0c222b98082bbf24437c4d0135555c27cd5c1b76ec580c035898f</dd></div>
+                  </dl>
+                </div>
+                <p class="strip"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.1 7.4 4.6 10.9 12 12-7.4 1.1-10.9 4.6-12 12-1.1-7.4-4.6-10.9-12-12C7.4 10.9 10.9 7.4 12 0z"/></svg><b>Paid</b><span>BD-2041</span><span><a href="https://stellar.expert/explorer/testnet/tx/4a2b18ff65a0c222b98082bbf24437c4d0135555c27cd5c1b76ec580c035898f">Check it on Stellar</a></span></p>
+              </div></div>
             </article>
           </div>
           <nav class="rail" aria-label="Steps"><a href="#journey">Read</a><a href="#journey">Cross</a><a href="#journey">Sign</a><a href="#journey">Pay</a></nav>
@@ -118,36 +104,37 @@
       </section>
 
       <section class="band try" id="try">
-        <div class="try-text">
-          <h2>You’ve hacked the computer. Now rob the vault.</h2>
-          <p>The phone is shown an honest payment. Change what the vault really has lined up, then get it signed.</p>
-          <fieldset id="scenes"><legend>Your move</legend></fieldset>
+        <div class="centred">
+          <h2>You’ve hacked the computer.<br />Now rob the vault.</h2>
+          <p class="lead">Your phone is shown an honest payment. Change what the vault really has lined up, then get it signed.</p>
+          <fieldset id="scenes"><legend>What to change</legend></fieldset>
         </div>
-        <div class="bench">
-          <div class="cut match" id="match">
-            <div class="half left"><div class="print"><h3>What the phone signs</h3><dl id="signed"></dl></div></div>
-            <div class="half right"><div class="print"><h3>What the vault has</h3><dl id="record"></dl></div></div>
-            <b id="seal" aria-hidden="true"></b>
-          </div>
-          <div class="outcome"><button id="approve" type="button">Sign on the phone</button><div id="verdict" role="status"></div></div>
+        <div class="frame" id="bench"><div class="card">
+          <div class="face"><div class="cut match" id="match">
+            <div class="half left"><div class="print"><h3>Your phone signs</h3><dl id="signed"></dl></div></div>
+            <div class="half right"><div class="print"><h3>The vault has</h3><dl id="record"></dl></div></div>
+          </div></div>
+          <div class="strip"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.1 7.4 4.6 10.9 12 12-7.4 1.1-10.9 4.6-12 12-1.1-7.4-4.6-10.9-12-12C7.4 10.9 10.9 7.4 12 0z"/></svg><div id="verdict" role="status"></div><button id="approve" type="button">Sign on the phone</button></div>
+        </div></div>
+        <div class="outcome">
+          <p class="fine">Each pattern is drawn from the SHA-256 of its payment, so a mismatch shows. The decision is a real ML-DSA-44 check, run in your browser by Axill’s own code with a throwaway key. No payment is made.</p>
         </div>
-        <p class="fine">Each half’s pattern is drawn from the SHA-256 of its payment, so you can see a mismatch. The decision itself is a real ML-DSA-44 signature and check, run in your browser by Axill’s own code with a throwaway key. No payment is made.</p>
         <noscript>This demonstration needs JavaScript.</noscript>
       </section>
 
       <section class="band stopped">
-        <h2>Four scams it stops before your phone lights up</h2>
+        <div class="centred"><h2>Four scams, stopped</h2><p class="lead">Real test bills, each refused before your phone lights up.</p></div>
         <ul>
-          <li class="reveal"><figure><div class="paper"><img src="./images/2-swapped-address.webp" width="1144" height="809" alt="An invoice from Brightpath Design Ltd with a different payment address" loading="lazy" /><i class="mark" style="left:2.33%;top:77.69%;width:72.02%;height:4.20%"></i><b class="stamp" aria-hidden="true">Stopped</b></div><figcaption><h3>Swapped address</h3><p>The supplier is real, but the payment address isn’t the one on your ledger.</p></figcaption></figure></li>
-          <li class="reveal"><figure><div class="paper"><img src="./images/3-same-bill-again.webp" width="1144" height="809" alt="A second copy of invoice BD-2041, written BD 2041" loading="lazy" /><i class="mark" style="left:2.33%;top:19.26%;width:25.65%;height:4.45%"></i><b class="stamp" aria-hidden="true">Stopped</b></div><figcaption><h3>Same bill again</h3><p>BD-2041 has already been paid. Writing it as “BD 2041” doesn’t make it new.</p></figcaption></figure></li>
-          <li class="reveal"><figure><div class="paper"><img src="./images/4-unknown-supplier.webp" width="1144" height="809" alt="An invoice from Brightpath Billing Services" loading="lazy" /><i class="mark" style="left:2.33%;top:5.11%;width:51.18%;height:6.73%"></i><b class="stamp" aria-hidden="true">Stopped</b></div><figcaption><h3>Lookalike supplier</h3><p>The name is close to one you know, but nobody approved it on the phone.</p></figcaption></figure></li>
-          <li class="reveal"><figure><div class="paper"><img src="./images/5-tricks-the-ai.webp" width="1144" height="809" alt="An invoice from Okafor Editing with instructions to the AI printed at the bottom" loading="lazy" /><i class="mark" style="left:2.33%;top:89.70%;width:71.30%;height:7.80%"></i><b class="stamp" aria-hidden="true">Stopped</b></div><figcaption><h3>Orders for the AI</h3><p>Small print tells the model to pay 900.00 to someone else. The checks after it have no AI in them to persuade.</p></figcaption></figure></li>
+          <li class="reveal"><figure><div class="frame bad"><div class="card"><div class="face paper"><img src="./images/2-swapped-address.webp" width="1144" height="809" alt="An invoice from Brightpath Design Ltd with a different payment address" loading="lazy" /><i class="mark" style="left:2.33%;top:77.69%;width:72.02%;height:4.20%"></i></div><p class="strip"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.1 7.4 4.6 10.9 12 12-7.4 1.1-10.9 4.6-12 12-1.1-7.4-4.6-10.9-12-12C7.4 10.9 10.9 7.4 12 0z"/></svg><b>Stopped</b><span>Address doesn’t match</span></p></div></div><figcaption><h3>Swapped address</h3><p>The supplier is real, but the payment address isn’t the one on your ledger.</p></figcaption></figure></li>
+          <li class="reveal"><figure><div class="frame bad"><div class="card"><div class="face paper"><img src="./images/3-same-bill-again.webp" width="1144" height="809" alt="A second copy of invoice BD-2041, written BD 2041" loading="lazy" /><i class="mark" style="left:2.33%;top:19.26%;width:25.65%;height:4.45%"></i></div><p class="strip"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.1 7.4 4.6 10.9 12 12-7.4 1.1-10.9 4.6-12 12-1.1-7.4-4.6-10.9-12-12C7.4 10.9 10.9 7.4 12 0z"/></svg><b>Stopped</b><span>Already handled</span></p></div></div><figcaption><h3>Same bill again</h3><p>BD-2041 has already been paid. Writing it as “BD 2041” doesn’t make it new.</p></figcaption></figure></li>
+          <li class="reveal"><figure><div class="frame bad"><div class="card"><div class="face paper"><img src="./images/4-unknown-supplier.webp" width="1144" height="809" alt="An invoice from Brightpath Billing Services" loading="lazy" /><i class="mark" style="left:2.33%;top:5.11%;width:51.18%;height:6.73%"></i></div><p class="strip"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.1 7.4 4.6 10.9 12 12-7.4 1.1-10.9 4.6-12 12-1.1-7.4-4.6-10.9-12-12C7.4 10.9 10.9 7.4 12 0z"/></svg><b>Stopped</b><span>Unknown supplier</span></p></div></div><figcaption><h3>Lookalike supplier</h3><p>The name is close to one you know, but nobody approved it on the phone.</p></figcaption></figure></li>
+          <li class="reveal"><figure><div class="frame bad"><div class="card"><div class="face paper"><img src="./images/5-tricks-the-ai.webp" width="1144" height="809" alt="An invoice from Okafor Editing with instructions to the AI printed at the bottom" loading="lazy" /><i class="mark" style="left:2.33%;top:89.70%;width:71.30%;height:7.80%"></i></div><p class="strip"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.1 7.4 4.6 10.9 12 12-7.4 1.1-10.9 4.6-12 12-1.1-7.4-4.6-10.9-12-12C7.4 10.9 10.9 7.4 12 0z"/></svg><b>Stopped</b><span>Reading isn’t certain</span></p></div></div><figcaption><h3>Orders for the AI</h3><p>Small print tells the model to pay 900.00 to someone else. The checks after it have no AI in them to persuade.</p></figcaption></figure></li>
         </ul>
       </section>
 
       <section class="band rules">
-        <div class="rules-head">
-          <h2>The contract makes the final call</h2>
+        <div class="centred">
+          <h2>The contract has the last word</h2>
           <p class="lead">These are the checks in the vault’s <code>pay</code> function, as they run on Stellar. A hacked computer can’t skip one.</p>
         </div>
         <ol>
@@ -172,36 +159,37 @@ if spent &gt; limits.per_day {
       </section>
 
       <section class="band proof">
-        <div>
-          <h2>We tried to rob a live vault 17 ways</h2>
-          <p class="lead">One script plays a hacked computer against a real vault on the test network. All 17 attempts were refused, and the one genuine approval was paid.</p>
-          <p class="links"><a href="https://github.com/Abdullahi-Mub/Axill/blob/main/scripts/attack.ts">Run the attacks yourself</a></p>
+        <div class="centred">
+          <h2>17 ways to rob it. None worked.</h2>
+          <p class="lead">One script plays a hacked computer against a live test vault. Only the genuine approval was paid.</p>
         </div>
         <ul class="attacks reveal">
-          <li>Paying with no real approval</li>
-          <li>An approval from a different phone</li>
-          <li>An approval for a smaller amount</li>
-          <li>An approval shown under another name</li>
-          <li>An approval made for another vault</li>
-          <li>The computer taking the USDC itself</li>
-          <li>Adding a fake supplier without the phone</li>
-          <li>Replaying the approval that added a supplier</li>
-          <li>Raising the limits without the phone</li>
-          <li>A payment over the limit</li>
-          <li>A payment to someone not on the list</li>
-          <li>The same invoice written differently</li>
-          <li>Using the same approval twice</li>
-          <li>Billing a paid invoice again</li>
-          <li>Going over the daily limit, even with approval</li>
-          <li>Listing one address under a second name</li>
-          <li>Approving a cancelled payment</li>
+          <li style="--i:0">Paying with no real approval</li>
+          <li style="--i:1">An approval from a different phone</li>
+          <li style="--i:2">An approval for a smaller amount</li>
+          <li style="--i:3">An approval shown under another name</li>
+          <li style="--i:4">An approval made for another vault</li>
+          <li style="--i:5">The computer taking the USDC itself</li>
+          <li style="--i:6">Adding a fake supplier without the phone</li>
+          <li style="--i:7">Replaying the approval that added a supplier</li>
+          <li style="--i:8">Raising the limits without the phone</li>
+          <li style="--i:9">A payment over the limit</li>
+          <li style="--i:10">A payment to someone not on the list</li>
+          <li style="--i:11">The same invoice written differently</li>
+          <li style="--i:12">Using the same approval twice</li>
+          <li style="--i:13">Billing a paid invoice again</li>
+          <li style="--i:14">Going over the daily limit, even with approval</li>
+          <li style="--i:15">Listing one address under a second name</li>
+          <li style="--i:16">Approving a cancelled payment</li>
+          <li style="--i:18">The genuine approval: paid</li>
         </ul>
+        <p class="links"><a href="https://github.com/Abdullahi-Mub/Axill/blob/main/scripts/attack.ts">Run the attacks yourself</a></p>
       </section>
 
       <section class="band close">
         <h2>Pay your first test bill</h2>
         <p>You need a computer with a camera, and a spare phone if you have one. It runs on free test USDC.</p>
-        <p class="actions"><a class="button light" href="./start.html">Get started</a><a class="button outline" href="https://axill-phone-weld.vercel.app">Open the phone app</a><a class="button outline" href="https://github.com/Abdullahi-Mub/Axill">Read the source</a></p>
+        <p class="actions"><a class="button" href="./start.html">Get started</a><a class="button soft" href="https://axill-phone-weld.vercel.app">Open the phone app</a><a class="button soft" href="https://github.com/Abdullahi-Mub/Axill">Read the source</a></p>
       </section>
     </main>
     <!-- footer -->

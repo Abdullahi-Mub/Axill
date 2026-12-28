@@ -47,7 +47,7 @@ code(find('code-back') as unknown as HTMLCanvasElement, 'signature', sign(seed, 
 
 const approve = find<HTMLButtonElement>('approve');
 const verdict = find('verdict');
-const seal = find('seal');
+const bench = find('bench');
 const root = find('match');
 const note = new CutNote(root);
 let scene = scenes[1]!;
@@ -74,11 +74,10 @@ function reset() {
   round++;
   find('signed').replaceChildren(...facts(honest));
   find('record').replaceChildren(...facts(scene.record));
-  root.className = 'cut match';
-  seal.textContent = '';
+  bench.classList.remove('bad');
   approve.disabled = false;
   approve.textContent = 'Sign on the phone';
-  verdict.replaceChildren(h('p', {}, 'The phone shows 4.50 USDC to Brightpath Design. Sign it, and see whether the vault agrees.'));
+  verdict.replaceChildren(h('p', {}, h('b', {}, 'Lined up '), h('span', { class: 'busy' }, 'Waiting for your phone')));
   place(1);
 }
 
@@ -89,11 +88,9 @@ approve.onclick = async () => {
   const fits = signatureFits(phoneKey, bytes(scene.record), signature);
   await animate(900, (at) => mine === round && place(1 - ease(at)));
   if (mine !== round) return;
-  root.classList.add(fits ? 'paid' : 'refused');
-  seal.textContent = fits ? 'Paid' : 'Refused';
+  bench.classList.toggle('bad', !fits);
   verdict.replaceChildren(
-    h('p', {}, fits ? 'The two halves are one note. The signature fits the vault’s own record, so it pays.' : 'The halves don’t join. You signed one thing and the vault has another on record, so no money moves.'),
-    h('p', { class: 'hex' }, `ML-DSA-44 signature ${toHex(signature.slice(0, 10))}… ${signature.length.toLocaleString('en')} bytes`),
+    h('p', {}, h('b', {}, fits ? 'Paid ' : 'Refused '), fits ? 'The halves are one note, so the vault pays.' : 'The halves don’t join. You signed one thing and the vault has another, so no money moves.'),
   );
   approve.disabled = false;
   approve.textContent = 'Start again';

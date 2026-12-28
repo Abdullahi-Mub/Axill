@@ -31,7 +31,7 @@ interface Colours {
   inner: string;
 }
 
-const PAPER: Colours = { waves: '#8dbdb2', outer: '#2340c8', inner: '#17694a' };
+const PAPER: Colours = { waves: '#cfdef9', outer: '#2f7af5', inner: '#0a0a0b' };
 
 export class CutNote {
   #halves: HTMLElement[];
@@ -103,9 +103,9 @@ function waves(context: CanvasRenderingContext2D, W: number, H: number, turn: nu
 
 function rosette(context: CanvasRenderingContext2D, weave: Weave, x: number, y: number, size: number, turn: number) {
   const disc = context.createRadialGradient(x, y, size * 0.2, x, y, size * 1.12);
-  disc.addColorStop(0, '#f3faf7');
-  disc.addColorStop(0.85, '#f3faf7');
-  disc.addColorStop(1, '#f3faf700');
+  disc.addColorStop(0, '#ffffff');
+  disc.addColorStop(0.85, '#ffffff');
+  disc.addColorStop(1, '#ffffff00');
   context.fillStyle = disc;
   context.beginPath();
   context.arc(x, y, size * 1.12, 0, TAU);
@@ -121,7 +121,7 @@ function ring(
   petals: number, strands: number, lean: number, turn: number, colour: string,
 ) {
   context.strokeStyle = colour;
-  context.lineWidth = Math.max(0.55, size / 330);
+  context.lineWidth = Math.max(0.55, size / 420);
   context.beginPath();
   const steps = Math.max(180, petals * 22);
   for (let s = 0; s < strands; s++) {

@@ -26,10 +26,20 @@ export function animate(ms: number, step: (at: number) => void): Promise<void> {
   });
 }
 
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
 /** The opening: two halves arrive out of step, meet, and are signed. They part again as you scroll away. */
 export function hero() {
   const root = document.querySelector<HTMLElement>('.hero-note')!;
   const note = new CutNote(root);
+  const [what, now] = document.querySelectorAll<HTMLElement>('#live b, #live span');
+  /** Writes along the bottom of the card. Words that shimmer are still going on. */
+  const say = (done: string, next: string, busy = false) => {
+    what!.textContent = done;
+    now!.textContent = next;
+    now!.classList.toggle('busy', busy);
+  };
+  if (!still.matches) say('Read BD-2041', 'Waiting for your phone', true);
   let arrival = still.matches ? 0 : 1;
   let turn = 0;
   let seen = true;
@@ -54,7 +64,12 @@ export function hero() {
   setTimeout(() => {
     void animate(1700, (at) => {
       arrival = 1 - ease(at);
-    }).then(() => root.classList.add('signed'));
+    }).then(async () => {
+      root.classList.add('signed');
+      if (still.matches) return;
+      await wait(1500);
+      say('Paid 4.50 USDC', 'Settled on Stellar');
+    });
   }, still.matches ? 0 : 500);
 }
 
