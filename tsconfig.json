@@ -12,5 +12,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["shared", "server", "desk", "phone", "scripts", "test", "*.ts"]
+  "include": ["shared", "server", "desk", "phone", "site", "scripts", "test", "*.ts"]
 }
