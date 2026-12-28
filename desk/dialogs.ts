@@ -82,9 +82,9 @@ function openForm(heading: string, intro: string, rows: Node[], submit: string, 
   open(h('h2', {}, heading), h('p', {}, intro), form);
 }
 
-export function supplierForm(refresh: () => Promise<void>, existing?: SupplierRow, suggestedName = '') {
+export function supplierForm(refresh: () => Promise<void>, real: boolean, existing?: SupplierRow, suggestedName = '') {
   const name = field('Name, as it appears on their bills', { required: true, maxlength: 64, value: existing?.name ?? suggestedName });
-  const payTo = field('Stellar address', { required: true, value: existing?.payTo }, 'Get this from the supplier by phone or in person. Don’t copy it from a bill.');
+  const payTo = field('Stellar address', { required: true, value: existing?.payTo }, `Get this from the supplier by phone or in person. Don’t copy it from a bill.${real ? ' It must be their own wallet. An exchange’s deposit address needs a memo, which the vault can’t send, so the money could be lost.' : ''}`);
   openForm(
     existing ? 'Change supplier' : 'Add a supplier',
     'This needs approval on your offline phone.',
@@ -107,6 +107,17 @@ export function limitsForm(vault: VaultView, refresh: () => Promise<void>) {
   const day = field('Most for one day (USDC)', { required: true, inputmode: 'decimal', value: formatAmount(BigInt(vault.perDay)) });
   openForm('Change limits', 'This needs approval on your offline phone.', [one.row, day.row], 'Continue to approval', () =>
     approveOnPhone({ kind: 'setLimits', perPayment: one.input.value, perDay: day.input.value }, refresh),
+  );
+}
+
+/** Real USDC comes from the person's own wallet. */
+export function depositInfo(vault: VaultView) {
+  open(
+    h('h2', {}, 'Send USDC to the vault'),
+    h('p', {}, 'Use a wallet that can pay Stellar contract addresses, which start with C. Most exchanges can’t. Send a small amount first, and check that it arrives here.'),
+    h('p', { class: 'mono' }, vault.address),
+    h('p', {}, 'Before you send, check that your phone shows the same vault address. It does so once it has approved something for this vault.'),
+    h('p', {}, 'USDC leaves the vault only as a payment to an approved supplier. To take it back, add your own wallet as a supplier.'),
   );
 }
 

@@ -4,7 +4,7 @@ An air-gapped agentic accounts payable layer on Stellar: reads invoices locally,
 
 In everyday words: drop in a bill. An AI on your own computer reads it, plain code checks it against your supplier list, and a USDC payment is lined up on Stellar. **The money moves only after a person approves it on a phone that is kept offline.**
 
-Runs on the Stellar test network with Circle's test USDC.
+Runs on the Stellar test network with Circle's test USDC. Real USDC on mainnet is [opt-in](#real-money).
 
 **Phone app, live:** https://axill-phone-weld.vercel.app (choose **Use a practice key** to look around)
 
@@ -72,6 +72,26 @@ To host your own copy, run `npm run build` and put the folder `dist/phone` on an
 
 The public site is in `site`: a landing page, Security and Get started. `npm run site` opens it at http://localhost:4412 while you edit. `npm run build:site` writes it to `dist/site`, which any static host can serve. The approval demo on the landing page signs with the same code as the phone.
 
+## Real money
+
+Axill uses the test network unless you set both of these:
+
+```sh
+AXILL_NETWORK=mainnet AXILL_ACCEPT_UNAUDITED=yes npm start
+```
+
+**The vault has not been audited. A mistake in it could lose the money for good.** Use amounts you can afford to lose.
+
+- Setting up costs about 24 XLM in network fees. The desk shows the address to send XLM to, and asks for 40 to leave some for later payments.
+- Until there is an audit, the apps stop at 100 USDC for one payment and a daily limit of 500.
+- Use a new key, made on the phone in airplane mode. A practice key can't approve real money, and a key already used on the test network stays with its test vault.
+- The phone needs a copy of the app that knows about mainnet. One installed earlier will refuse the request.
+- **Back up `data/mainnet` somewhere private.** Only that computer's key can line up payments. If it is lost, the USDC can't be moved, even with the phone.
+- Fund the vault from a wallet that can pay contract addresses. Send a small amount first.
+- Suppliers must use their own wallet, not an exchange's deposit address, because payments carry no memo.
+
+The desk uses a public Stellar server. To use your own, set `AXILL_RPC` to its `https://` address.
+
 ## Tests
 
 ```sh
@@ -86,7 +106,8 @@ The contract in `contracts/wasm/vault.wasm` is already built. To rebuild it, ins
 
 ## Limits to know about
 
-- **Not audited.** It is locked to the test network for that reason.
+- **Not audited.** It uses the test network unless you [choose otherwise](#real-money). The [audit pack](docs/audit.md) lists the known weaknesses.
+- **The computer's key matters too.** Only it can line up payments, and it can't be replaced. Back up the `data` folder.
 - **It cannot stop someone approving a bad payment without looking.**
 - **The 24 words matter.** The vault obeys one key for good. If the phone and the paper are both lost, the money cannot be moved.
 - **Payments are public.** Supplier names, invoice numbers and amounts are visible on Stellar.

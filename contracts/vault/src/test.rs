@@ -515,3 +515,69 @@ fn lists_suppliers_a_page_at_a_time() {
     assert!(names(4, 50).is_empty());
     assert_eq!(names(1, u32::MAX).len(), 3);
 }
+
+/// Fifteen hundred random calls, checked against a simple model of what should have
+/// happened. Whatever the order, money leaves only as the rules allow.
+#[test]
+fn random_use_never_breaks_the_rules() {
+    let runs = [1u64, 2, 3, 4, 5, 6].map(|seed| std::thread::spawn(move || random_run(seed)));
+    for run in runs {
+        run.join().unwrap();
+    }
+}
+
+fn random_run(seed: u64) {
+    let w = World::new();
+    w.env.cost_estimate().budget().reset_unlimited();
+    let mut state = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    let mut random = |below: u64| {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state % below
+    };
+    let (mut paid, mut today) = (0i128, 0i128);
+    let mut day = w.env.ledger().timestamp() / 86_400;
+    let mut paid_invoices = std::collections::HashSet::new();
+    let mut invoices: std::vec::Vec<u64> = std::vec![0];
+
+    for _ in 0..250 {
+        match random(10) {
+            0..=3 => {
+                let number = random(40);
+                let amount = random(120 * USDC as u64) as i128 - USDC;
+                if let Ok(Ok(id)) = w.vault.try_stage(&1, &amount, &w.text(&std::format!("INV-{number}"))) {
+                    assert!(amount > 0 && amount <= 100 * USDC);
+                    assert!(!paid_invoices.contains(&number), "a paid invoice was lined up again");
+                    assert_eq!(id as usize, invoices.len());
+                    invoices.push(number);
+                }
+            }
+            4..=7 => {
+                let id = random(invoices.len() as u64 + 1);
+                let Ok(Ok(message)) = w.vault.try_pay_message(&id) else { continue };
+                let genuine = random(4) > 0;
+                let key = if genuine { phone(7) } else { phone(8) };
+                let signature = sign_with(&w.env, &key, &message, message::CONTEXT);
+                let amount = w.vault.payment(&id).amount;
+                if w.vault.try_pay(&id, &signature).is_ok() {
+                    assert!(genuine, "paid on a forged signature");
+                    assert!(paid_invoices.insert(invoices[id as usize]), "an invoice was paid twice");
+                    paid += amount;
+                    today += amount;
+                }
+            }
+            8 => drop(w.vault.try_cancel(&random(invoices.len() as u64 + 1))),
+            _ => w.env.ledger().with_mut(|l| l.timestamp += random(2 * 86_400)),
+        }
+        let now = w.env.ledger().timestamp() / 86_400;
+        if now != day {
+            (day, today) = (now, 0);
+        }
+        assert!(today <= 150 * USDC, "over the daily limit");
+        assert_eq!(w.vault.overview().spent_today, today);
+        assert_eq!(w.balance(), paid, "the supplier holds exactly what was approved");
+        assert_eq!(w.token.balance(&w.vault.address), 1_000 * USDC - paid);
+    }
+    assert!(paid > 0, "the run never paid anything, so it proved nothing");
+}

@@ -58,14 +58,18 @@ const routes: Record<string, Handler> = {
 
 async function state(): Promise<State> {
   const { vault } = data;
-  if (!vault) return { vault: null, bills: [], explorer: NETWORK.explorer };
+  const network = { label: NETWORK.label, real: NETWORK.real, explorer: NETWORK.explorer, backup: PATHS.data };
+  // Only real money needs its fees paid by hand.
+  const fees = NETWORK.real ? await chain.feeAccount() : null;
+  if (!vault) return { vault: null, bills: [], network, fees };
   const [rules, suppliers, balance] = await Promise.all([
     chain.overview(vault),
     ledger.suppliers(vault),
     chain.balance(vault),
   ]);
   return {
-    explorer: NETWORK.explorer,
+    network,
+    fees,
     bills: data.bills,
     vault: {
       address: vault,
@@ -154,8 +158,12 @@ async function json<T>(request: IncomingMessage): Promise<T> {
   return JSON.parse(Buffer.from(await body(request, 64 * 1024)).toString() || '{}') as T;
 }
 
+// With real money, don't start against the wrong network or one that can't run the vault.
+if (NETWORK.real) await chain.checkNetwork();
+
 // Only this computer can connect.
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Axill is running at http://localhost:${PORT}`);
+  if (NETWORK.real) console.log(`REAL MONEY: this is Stellar mainnet. Keep a private backup of ${PATHS.data}.`);
   agent.resume();
 });

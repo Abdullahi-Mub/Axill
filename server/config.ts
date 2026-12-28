@@ -1,18 +1,15 @@
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Asset, Networks } from '@stellar/stellar-sdk';
+import { Asset } from '@stellar/stellar-sdk';
+import { chooseNetwork } from './network.ts';
 
 const root = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
-/** Testnet only: the vault has not been audited, so it should not hold real money. */
-export const NETWORK = {
-  passphrase: Networks.TESTNET,
-  rpc: 'https://soroban-testnet.stellar.org',
-  horizon: 'https://horizon-testnet.stellar.org',
-  explorer: 'https://stellar.expert/explorer/testnet',
-};
+/** The test network, unless mainnet was asked for by name. See network.ts. */
+export const NETWORK = chooseNetwork(process.env);
 
-/** Circle's own testnet USDC. */
-export const USDC = new Asset('USDC', 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5');
+/** Circle's own USDC on this network. */
+export const USDC = new Asset('USDC', NETWORK.usdcIssuer);
 
 /** Reads the bills. Runs in this process; nothing is sent anywhere. */
 export const MODEL = {
@@ -22,8 +19,11 @@ export const MODEL = {
   path: process.env.AXILL_MODEL ?? root('models/qwen3.5-2b-q4_k_m.gguf'),
 };
 
+const data = process.env.AXILL_DATA ?? root('data');
+
 export const PATHS = {
-  data: process.env.AXILL_DATA ?? root('data'),
+  /** Kept apart, so a test vault and its keys can never be mistaken for a real one. */
+  data: NETWORK.real ? join(data, 'mainnet') : data,
   desk: root('dist/desk'),
   wasm: root('contracts/wasm/vault.wasm'),
 };

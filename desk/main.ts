@@ -7,7 +7,7 @@ import type { Bill, BillState, State, Step, SupplierRow, VaultView } from '../sh
 import { cheque } from '../shared/ui/cheque.ts';
 import { addressText, h } from '../shared/ui/dom.ts';
 import { api } from './api.ts';
-import { approveOnPhone, correctForm, fundForm, limitsForm, supplierForm } from './dialogs.ts';
+import { approveOnPhone, correctForm, depositInfo, fundForm, limitsForm, supplierForm } from './dialogs.ts';
 import { setup } from './setup.ts';
 
 type Tab = 'bills' | 'suppliers' | 'vault';
@@ -67,12 +67,13 @@ function action(label: string, run: () => Promise<unknown>, kind = '') {
 }
 
 const link = (tx: string, label: string) =>
-  h('a', { href: `${state.explorer}/tx/${tx}`, target: '_blank', rel: 'noreferrer' }, label);
+  h('a', { href: `${state.network.explorer}/tx/${tx}`, target: '_blank', rel: 'noreferrer' }, label);
 
 function draw() {
   const { vault } = state;
+  document.body.classList.toggle('real', state.network.real);
   drawTop(vault);
-  if (!vault) return setup(app, refresh);
+  if (!vault) return setup(app, state, refresh);
   const page = { bills: billsPage, suppliers: suppliersPage, vault: vaultPage }[tab];
   app.replaceChildren(notice, page(vault));
 }
@@ -91,7 +92,7 @@ function drawTop(vault: VaultView | null) {
         },
       }, label),
     )),
-    h('p', { class: 'network' }, vault ? `${formatAmount(BigInt(vault.balance))} USDC in the vault` : '', h('span', {}, 'Test network')),
+    h('p', { class: 'network' }, vault ? `${formatAmount(BigInt(vault.balance))} USDC in the vault` : '', h('span', {}, state.network.label)),
   );
 }
 
@@ -246,7 +247,7 @@ function billActions(bill: Bill): Node[] {
       const unknown = bill.steps.at(-1)?.title === 'Unknown supplier';
       return [
         unknown
-          ? action('Add this supplier', async () => supplierForm(refresh, undefined, bill.fields?.supplier))
+          ? action('Add this supplier', async () => supplierForm(refresh, state.network.real, undefined, bill.fields?.supplier))
           : null,
         again,
         bill.text ? action('Correct the details', async () => correctForm(bill, refresh), 'plain') : null,
@@ -280,7 +281,7 @@ function suppliersPage(vault: VaultView) {
   return h(
     'section',
     { class: 'page' },
-    h('header', {}, h('h1', {}, 'Vendor ledger'), action('Add a supplier', async () => supplierForm(refresh))),
+    h('header', {}, h('h1', {}, 'Vendor ledger'), action('Add a supplier', async () => supplierForm(refresh, state.network.real))),
     h('p', { class: 'lead' }, 'Bills are checked against this list. The vault keeps its own copy and pays nobody else. Every change needs your offline phone.'),
     active.length > 0
       ? h('ul', { class: 'suppliers' }, ...active.map(supplierRow))
@@ -294,7 +295,7 @@ function supplierRow(row: SupplierRow) {
     {},
     h('div', {}, h('strong', {}, row.name), addressText(row.payTo), h('small', { class: row.approvedAt ? undefined : 'error' }, supplierHistory(row))),
     h('div', { class: 'actions' },
-      action('Change', async () => supplierForm(refresh, row), 'plain'),
+      action('Change', async () => supplierForm(refresh, state.network.real, row), 'plain'),
       action('Remove', () => approveOnPhone({ kind: 'removeSupplier', supplierId: row.id }, refresh), 'danger')),
   );
 }
@@ -317,7 +318,7 @@ function vaultPage(vault: VaultView) {
   return h(
     'section',
     { class: 'page' },
-    h('header', {}, h('h1', {}, 'Vault'), action('Add test USDC', async () => fundForm(vault, refresh)), action('Change limits', async () => limitsForm(vault, refresh), 'plain')),
+    h('header', {}, h('h1', {}, 'Vault'), action(state.network.real ? 'Add USDC' : 'Add test USDC', async () => (state.network.real ? depositInfo(vault) : fundForm(vault, refresh))), action('Change limits', async () => limitsForm(vault, refresh), 'plain')),
     h(
       'dl',
       {},
@@ -325,8 +326,12 @@ function vaultPage(vault: VaultView) {
       h('dt', {}, 'Most for one payment'), h('dd', {}, usdc(vault.perPayment)),
       h('dt', {}, 'Paid today (UTC)'), h('dd', {}, `${usdc(vault.spentToday)} of ${usdc(vault.perDay)}`),
       h('dt', {}, 'Approval phone'), h('dd', { class: 'mono' }, vault.fingerprint),
-      h('dt', {}, 'Address on Stellar'), h('dd', {}, h('a', { href: `${state.explorer}/contract/${vault.address}`, target: '_blank', rel: 'noreferrer' }, addressText(vault.address))),
+      h('dt', {}, 'Address on Stellar'), h('dd', {}, h('a', { href: `${state.network.explorer}/contract/${vault.address}`, target: '_blank', rel: 'noreferrer' }, addressText(vault.address))),
+      ...(state.fees ? [h('dt', {}, 'XLM for network fees'), h('dd', {}, `${state.fees.xlm ?? '0'} XLM at `, addressText(state.fees.address))] : []),
     ),
+    state.network.real
+      ? h('p', { class: 'notice' }, h('strong', {}, 'Back up this computer’s Axill folder. '), 'Only this computer’s key can line up payments. If it is lost, the USDC in this vault can’t be moved, even with the phone. Keep a private copy of ', h('span', { class: 'mono' }, state.network.backup))
+      : null,
   );
 }
 

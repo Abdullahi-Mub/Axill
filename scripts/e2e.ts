@@ -3,6 +3,7 @@
  * that is cut off from the network, and codes passed between them through a
  * stand-in camera. Needs Chrome, a build, and the bills from make-samples.
  */
+import './test-network-only.ts';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';

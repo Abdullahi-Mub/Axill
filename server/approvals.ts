@@ -4,8 +4,10 @@ import { parseAmount } from '../shared/amount.ts';
 import type { ActionInput } from '../shared/api.ts';
 import { PUBLIC_KEY_LENGTH, signatureFits } from '../shared/key.ts';
 import { decodeRequest, encodeRequest, type Action } from '../shared/message.ts';
+import { overCap } from '../shared/networks.ts';
 import { findBill, markPaid, requireVault } from './agent.ts';
 import * as chain from './chain.ts';
+import { NETWORK } from './config.ts';
 import { UserError } from './errors.ts';
 import { recordApproved } from './ledger.ts';
 import { data } from './store.ts';
@@ -110,6 +112,8 @@ export function readLimits(perPayment: string, perDay: string): [bigint, bigint]
   if (day < one) {
     throw new UserError('The daily limit must be at least as large as the limit for one payment.');
   }
+  const tooMuch = overCap(NETWORK, one, day);
+  if (tooMuch) throw new UserError(tooMuch);
   return [one, day];
 }
 

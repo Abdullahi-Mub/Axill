@@ -14,6 +14,8 @@ button.quiet { justify-self: start; min-height: 2.75rem; }
 .aside { padding: 0.9rem 1rem; background: var(--paper); border-radius: 0.3rem; }
 .fingerprint { display: grid; justify-items: center; }
 .fingerprint strong { font: 500 1.25rem var(--mono); }
+.network { justify-self: start; padding: 0.2rem 0.7rem; border-radius: 0.25rem; background: #fff; font-weight: 620; }
+.network.real { background: var(--stop); color: #fff; }
 .vault { color: var(--ink-soft); font-size: 0.875rem; }
 .supplier { display: grid; gap: 0.6rem; padding: 1.1rem; background: var(--paper); border-radius: 0.3rem; }
 .supplier strong { font-size: 1.45rem; overflow-wrap: anywhere; }

@@ -48,9 +48,10 @@
       <section class="band doc limits-known">
         <h2>Know the limits</h2>
         <dl>
-          <div><dt>Not audited</dt><dd>Axill is locked to the Stellar test network for that reason. Don’t adapt it to hold real money before an independent audit.</dd></div>
+          <div><dt>Not audited</dt><dd>Axill uses the Stellar test network by default for that reason. Real USDC is opt-in and capped at 100 a payment. The <a href="https://github.com/Abdullahi-Mub/Axill/blob/main/docs/audit.md">audit pack</a> lists every known weakness.</dd></div>
           <div><dt>A person can still approve a bad payment</dt><dd>Axill shows you what will happen. It can’t make you read it.</dd></div>
           <div><dt>The 24 words can’t be replaced</dt><dd>A vault obeys one key for good. If the phone and the paper are both lost, the money can’t be moved.</dd></div>
+          <div><dt>The computer’s key can’t be replaced either</dt><dd>Only that computer can line up payments for its vault. Keep a private backup of its Axill folder, or the money can’t be moved.</dd></div>
           <div><dt>Payments are public</dt><dd>Supplier names, invoice numbers and amounts are visible to anyone on Stellar.</dd></div>
           <div><dt>Post-quantum covers the approval</dt><dd>The Stellar transaction that carries the approval is still signed the ordinary way.</dd></div>
           <div><dt>Offline detection is a guide</dt><dd>The phone app refuses to use a real key while the browser reports a connection, but it can’t switch the radios off. Use airplane mode, and check Wi-Fi and Bluetooth.</dd></div>
