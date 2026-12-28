@@ -1,5 +1,7 @@
 extern crate std;
 
+use std::string::ToString;
+
 use ml_dsa::{signature::Keypair, MlDsa44, SigningKey};
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
@@ -32,6 +34,19 @@ fn sign_with(env: &Env, key: &SigningKey<MlDsa44>, message: &Bytes, context: &[u
     BytesN::from_array(env, signature.encode().as_slice().try_into().unwrap())
 }
 
+/// The compiled contract the desk uploads to Stellar.
+const SHIPPED: &[u8] = include_bytes!("../../wasm/vault.wasm");
+
+/// Runs the source, or with `AXILL_TEST_WASM=1` the compiled file that ships, so
+/// the same tests cover both.
+fn register(env: &Env, args: (Address, Address, BytesN<1312>, Limits)) -> Address {
+    if std::env::var_os("AXILL_TEST_WASM").is_some() {
+        env.register(SHIPPED, args)
+    } else {
+        env.register(Vault, args)
+    }
+}
+
 impl World {
     /// A vault holding 1,000 USDC, limits 100 a payment and 150 a day, and one
     /// approved supplier, Acme (id 1).
@@ -48,10 +63,7 @@ impl World {
             phone.verifying_key().encode().as_slice().try_into().unwrap(),
         );
         let limits = Limits { per_payment: 100 * USDC, per_day: 150 * USDC };
-        let id = env.register(
-            Vault,
-            (Address::generate(&env), token.address.clone(), public, limits),
-        );
+        let id = register(&env, (Address::generate(&env), token.address.clone(), public, limits));
         StellarAssetClient::new(&env, &token.address).mint(&id, &(1_000 * USDC));
 
         let world = World {
@@ -334,4 +346,172 @@ fn rejects_unusable_text() {
             Err(Ok(Error::BadInvoiceNumber))
         );
     }
+}
+
+#[test]
+fn a_vault_cannot_be_made_with_senseless_limits() {
+    for (per_payment, per_day) in [(0, 10), (-1, 10), (10, 9), (0, 0)] {
+        let made = std::panic::catch_unwind(|| {
+            let env = Env::default();
+            let key = BytesN::from_array(&env, &[0; 1312]);
+            let someone = Address::generate(&env);
+            register(&env, (someone.clone(), someone, key, Limits { per_payment, per_day }));
+        });
+        assert!(made.is_err(), "{per_payment} a payment and {per_day} a day was accepted");
+    }
+}
+
+#[test]
+fn anyone_may_deliver_a_genuine_approval() {
+    let w = World::new();
+    let id = w.stage(USDC, "A");
+    let approval = w.approve(id);
+    w.env.set_auths(&[]);
+    w.vault.pay(&id, &approval);
+    assert_eq!(w.balance(), USDC);
+}
+
+#[test]
+fn an_approval_fits_only_the_vault_it_was_made_for() {
+    let w = World::new();
+    let overview = w.vault.overview();
+    let twin_id = register(
+        &w.env,
+        (overview.operator, overview.token, overview.approver, overview.limits),
+    );
+    StellarAssetClient::new(&w.env, &w.token.address).mint(&twin_id, &(1_000 * USDC));
+    let twin = VaultClient::new(&w.env, &twin_id);
+
+    // The same phone, supplier, nonce, payment number, amount and invoice on both.
+    let acme = w.supplier("Acme", &w.acme);
+    let for_first = w.message(|env| message::add_supplier(env, 0, &acme));
+    assert!(twin.try_add_supplier(&acme.name, &w.acme, &w.sign(&for_first)).is_err());
+    let for_twin = w.env.as_contract(&twin_id, || message::add_supplier(&w.env, 0, &acme));
+    twin.add_supplier(&acme.name, &w.acme, &w.sign(&for_twin));
+
+    let id = w.stage(USDC, "A");
+    assert_eq!(twin.stage(&1, &USDC, &w.text("A")), id);
+    assert!(twin.try_pay(&id, &w.approve(id)).is_err());
+    assert_eq!(w.balance(), 0);
+}
+
+#[test]
+fn an_approval_made_on_another_network_is_refused() {
+    let w = World::new();
+    let id = w.stage(USDC, "A");
+    let approval = w.approve(id);
+    w.env.ledger().set_network_id([9; 32]);
+    assert!(w.vault.try_pay(&id, &approval).is_err());
+    assert_eq!(w.balance(), 0);
+}
+
+#[test]
+fn a_refused_change_does_not_use_up_the_nonce() {
+    let w = World::new();
+    let nonce = w.vault.overview().nonce;
+    let limits = Limits { per_payment: 20 * USDC, per_day: 30 * USDC };
+    let message = w.message(|env| message::set_limits(env, nonce, &limits));
+    let forged = sign_with(&w.env, &phone(9), &message, message::CONTEXT);
+    assert!(w.vault.try_set_limits(&limits, &forged).is_err());
+    assert_eq!(w.vault.overview().nonce, nonce);
+
+    w.vault.set_limits(&limits, &w.sign(&message));
+    assert_eq!(w.vault.overview().limits, limits);
+    assert_eq!(w.vault.overview().nonce, nonce + 1);
+}
+
+#[test]
+fn a_supplier_cannot_move_to_an_address_that_belongs_to_another() {
+    let w = World::new();
+    let other = Address::generate(&w.env);
+    let id = w.add("Other", &other);
+    let nonce = w.vault.overview().nonce;
+    let update = |name: &str, pay_to: &Address, nonce: u64| {
+        let changed = w.supplier(name, pay_to);
+        let message = w.message(|env| message::update_supplier(env, nonce, id, &changed));
+        w.vault.try_update_supplier(&id, &changed.name, pay_to, &w.sign(&message))
+    };
+    assert_eq!(update("Other", &w.acme, nonce), Err(Ok(Error::AddressTaken)));
+    assert_eq!(w.vault.suppliers(&id, &1).get(0).unwrap().pay_to, other);
+
+    // An address they have left still counts as theirs, so they may go back to it.
+    let new = Address::generate(&w.env);
+    assert!(update("Other", &new, nonce).is_ok());
+    assert!(update("Other", &other, nonce + 1).is_ok());
+}
+
+#[test]
+fn an_expired_payment_holds_its_number_until_it_is_cancelled() {
+    let w = World::new();
+    let id = w.stage(USDC, "A");
+    let approval = w.approve(id);
+    w.env.ledger().with_mut(|l| l.timestamp += APPROVAL_WINDOW + 1);
+    assert_eq!(w.vault.try_pay(&id, &approval), Err(Ok(Error::Expired)));
+    assert_eq!(
+        w.vault.try_stage(&1, &USDC, &w.text("A")),
+        Err(Ok(Error::DuplicateInvoice))
+    );
+    w.vault.cancel(&id);
+    let again = w.stage(USDC, "A");
+    w.vault.pay(&again, &w.approve(again));
+    assert_eq!(w.balance(), USDC);
+}
+
+#[test]
+fn an_approval_still_works_at_the_last_second() {
+    let w = World::new();
+    let id = w.stage(USDC, "A");
+    let approval = w.approve(id);
+    w.env.ledger().with_mut(|l| l.timestamp += APPROVAL_WINDOW);
+    w.vault.pay(&id, &approval);
+    assert_eq!(w.balance(), USDC);
+}
+
+#[test]
+fn a_payment_the_vault_cannot_afford_can_be_tried_again() {
+    let w = World::new();
+    let limits = Limits { per_payment: 2_000 * USDC, per_day: 5_000 * USDC };
+    let nonce = w.vault.overview().nonce;
+    let message = w.message(|env| message::set_limits(env, nonce, &limits));
+    w.vault.set_limits(&limits, &w.sign(&message));
+
+    let id = w.stage(1_500 * USDC, "A");
+    let approval = w.approve(id);
+    assert!(w.vault.try_pay(&id, &approval).is_err());
+    assert_eq!(w.vault.payment(&id).status, Status::Staged);
+    assert_eq!(w.vault.overview().spent_today, 0);
+
+    StellarAssetClient::new(&w.env, &w.token.address).mint(&w.vault.address, &(500 * USDC));
+    w.vault.pay(&id, &approval);
+    assert_eq!(w.balance(), 1_500 * USDC);
+}
+
+#[test]
+fn rejects_unusable_names() {
+    let w = World::new();
+    let nonce = w.vault.overview().nonce;
+    for bad in ["", &"x".repeat(65)] {
+        let supplier = w.supplier(bad, &Address::generate(&w.env));
+        let message = w.message(|env| message::add_supplier(env, nonce, &supplier));
+        assert_eq!(
+            w.vault.try_add_supplier(&supplier.name, &supplier.pay_to, &w.sign(&message)),
+            Err(Ok(Error::BadName))
+        );
+    }
+    assert_eq!(w.vault.overview().supplier_count, 1);
+}
+
+#[test]
+fn lists_suppliers_a_page_at_a_time() {
+    let w = World::new();
+    for name in ["Two", "Three"] {
+        w.add(name, &Address::generate(&w.env));
+    }
+    let names = |start, count| -> std::vec::Vec<std::string::String> {
+        w.vault.suppliers(&start, &count).iter().map(|s| s.name.to_string()).collect()
+    };
+    assert_eq!(names(1, 2), ["Acme", "Two"]);
+    assert_eq!(names(3, 50), ["Three"]);
+    assert!(names(4, 50).is_empty());
+    assert_eq!(names(1, u32::MAX).len(), 3);
 }

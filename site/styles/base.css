@@ -44,6 +44,7 @@ input, button { font: inherit; color: inherit; }
 .top nav { display: flex; gap: 1.6rem; margin-left: auto; }
 .top nav a, .code { text-decoration: none; font-weight: 520; padding-block: 0.6rem; }
 .top a:hover { text-decoration: underline; }
+.top [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
 
 /* The signature draws itself whenever its owner gains .signed */
 .signature { display: block; overflow: visible; fill: none; stroke: var(--blue); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
@@ -65,6 +66,7 @@ input, button { font: inherit; color: inherit; }
 footer { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 2rem; padding: 7rem var(--gutter) 2.5rem; background: var(--blue); color: #fff; }
 footer .wordmark { font-size: clamp(5rem, 21vw, 19rem); line-height: 0.75; }
 footer .signature { position: absolute; right: 4vw; top: 12%; width: 46vw; height: 60%; stroke: var(--pink); stroke-width: 2.4; }
+footer nav { position: relative; display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
 
 @media (max-width: 56rem) {
   .top nav { display: none; }

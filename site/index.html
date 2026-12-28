@@ -24,19 +24,9 @@
       </symbol>
     </svg>
 
-    <a class="skip" href="#how">Skip to how it works</a>
-    <header class="top">
-      <a class="wordmark" href="#start">Axill</a>
-      <nav aria-label="Page">
-        <a href="#how">How it works</a>
-        <a href="#bills">Five bills</a>
-        <a href="#forge">Try to forge it</a>
-        <a href="#proof">Proof</a>
-      </nav>
-      <a class="code" href="https://github.com/Abdullahi-Mub/Axill">Code on GitHub</a>
-    </header>
+    <!-- header -->
 
-    <main>
+    <main id="main">
       <section class="hero" id="start">
         <canvas id="rosette" aria-hidden="true"></canvas>
         <div class="hero-words">
@@ -266,7 +256,7 @@
             </div>
             <div class="run">
               <h3>Run it on your computer</h3>
-              <p>You need Node 22.18 or newer and about 2 GB of space. A practice key lets you try both sides on one computer. The <a href="https://axill-phone-weld.vercel.app">phone app</a> also opens on its own.</p>
+              <p>You need Node 22.18 or newer and about 2 GB of space. A practice key lets you try both sides on one computer. <a href="/start.html">See every step</a></p>
               <pre id="commands">git clone https://github.com/Abdullahi-Mub/Axill
 cd Axill
 npm install
@@ -282,17 +272,14 @@ npm start</pre>
                 <li>Payments are public. Names, invoice numbers and amounts can be seen on Stellar.</li>
                 <li>It can’t stop someone approving a bad payment without looking.</li>
               </ul>
+              <p><a href="/security.html">How it holds up when something goes wrong</a></p>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <footer>
-      <svg class="signature" aria-hidden="true"><use href="#signature" /></svg>
-      <p class="wordmark">Axill</p>
-      <p>Accounts payable on Stellar, approved offline.</p>
-    </footer>
+    <!-- footer -->
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

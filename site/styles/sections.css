@@ -81,6 +81,7 @@
 .run .button { color: var(--blue); }
 .run .button:hover { background: #e9ecff; }
 .limits ul { margin-top: 0.7rem; }
+.limits p { margin-top: 1rem; }
 .limits li { padding-block: 0.8rem; border-top: 1px solid #0b144033; }
 .limits li:first-child { border: 0; }
 

@@ -64,21 +64,22 @@ Then:
 4. Add the suppliers from `samples/suppliers.txt`, approving each on the phone.
 5. Drop in the bills. The first can be paid. The other four are stopped, each for a different reason.
 
-### The website
-
-The public site is in `site/`. Run it with `npm run site`. Its “Try to forge it” section checks the real signature of a paid bill, saved in `site/proof.json` by `scripts/record-proof.ts`.
-
 ### On a real phone
 
 The phone app is live at **https://axill-phone-weld.vercel.app**. Open it on a spare phone, add it to the home screen, switch on airplane mode, then create the key. The app will not create or use a real key while the phone is online, and its page is forbidden from opening connections.
 
 To host your own copy, run `npm run build` and put the folder `dist/phone` on any static `https://` host.
 
+### The website
+
+The public site is in `site`: a home page, Security and Get started. `npm run site` opens it at http://localhost:4412 while you edit. `npm run build:site` writes it to `site/dist`, which any static host can serve. The “Try to forge it” section checks the real signature of a paid bill, saved in `site/proof.json` by `scripts/record-proof.ts`.
+
 ## Tests
 
 ```sh
 npm test                # checks, message format, QR codes, signatures
-npm run test:contract   # the vault (needs Rust)
+npm run test:contract   # the vault's source (needs Rust)
+npm run test:wasm       # the same tests on the compiled vault that ships
 npm run test:attack     # tries to rob a live vault on the test network
 npm run samples && npm run test:e2e   # everything, on the test network, in Chrome
 ```
