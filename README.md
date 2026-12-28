@@ -6,6 +6,8 @@ In everyday words: drop in a bill. An AI on your own computer reads it, plain co
 
 Runs on the Stellar test network with Circle's test USDC.
 
+**Phone app, live:** https://axill-phone-weld.vercel.app (choose **Use a practice key** to look around)
+
 ## Proof on the test network
 
 - Vault contract: [`CDX4GVO3AOG4K4E4WTES7Q7VQKFF3SDWUMTVCKUY6EA73BYNZNPPDX5T`](https://stellar.expert/explorer/testnet/contract/CDX4GVO3AOG4K4E4WTES7Q7VQKFF3SDWUMTVCKUY6EA73BYNZNPPDX5T)
@@ -62,7 +64,9 @@ Then:
 
 ### On a real phone
 
-The phone app is the folder `dist/phone`: static files that need an `https://` address once, for installing. Put it on any static host, open it on a spare phone, add it to the home screen, switch on airplane mode, then create the key. The app will not create or use a real key while the phone is online, and its page is forbidden from opening connections.
+The phone app is live at **https://axill-phone-weld.vercel.app**. Open it on a spare phone, add it to the home screen, switch on airplane mode, then create the key. The app will not create or use a real key while the phone is online, and its page is forbidden from opening connections.
+
+To host your own copy, run `npm run build` and put the folder `dist/phone` on any static `https://` host.
 
 ## Tests
 
