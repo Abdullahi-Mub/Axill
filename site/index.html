@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Axill: bills prepared by AI, approved on an offline phone</title>
+    <meta name="description" content="Axill reads your bills on your own computer, checks them against your supplier list and lines up USDC payments on Stellar. Nothing is paid until an offline phone approves it." />
+    <meta name="theme-color" content="#1d35d6" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The AI prepares the bill. Only an offline phone can approve it." />
+    <meta property="og:description" content="Air-gapped accounts payable on Stellar, approved with post-quantum signatures." />
+    <meta property="og:image" content="/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles/base.css" />
+    <link rel="stylesheet" href="./styles/hero.css" />
+    <link rel="stylesheet" href="./styles/story.css" />
+    <link rel="stylesheet" href="./styles/sections.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" class="defs" aria-hidden="true">
+      <symbol id="signature" viewBox="0 0 300 80">
+        <path pathLength="1" d="M8 66C34 48 58 8 68 7c9 0-14 58-8 61 7 2 16-27 32-27 11 0-5 26 7 26 13 0 19-31 32-29 9 2-9 30 5 28C154 63 172 5 181 8c9 5-27 60-13 60C184 68 200 5 209 8c9 5-27 62-11 60 21-3 46-20 94-25M28 47c30-7 62-8 96-3" />
+      </symbol>
+    </svg>
+
+    <a class="skip" href="#how">Skip to how it works</a>
+    <header class="top">
+      <a class="wordmark" href="#start">Axill</a>
+      <nav aria-label="Page">
+        <a href="#how">How it works</a>
+        <a href="#bills">Five bills</a>
+        <a href="#forge">Try to forge it</a>
+        <a href="#proof">Proof</a>
+      </nav>
+      <a class="code" href="https://github.com/Abdullahi-Mub/Axill">Code on GitHub</a>
+    </header>
+
+    <main>
+      <section class="hero" id="start">
+        <canvas id="rosette" aria-hidden="true"></canvas>
+        <div class="hero-words">
+          <h1>The AI prepares the bill. Only an offline phone can approve it.</h1>
+          <p>Axill reads your bills on your own computer, checks them against your supplier list, and lines up USDC payments on Stellar.</p>
+          <div class="actions">
+            <a class="button" href="#how">Follow a bill</a>
+            <a class="button line" href="#forge">Try to forge one</a>
+          </div>
+        </div>
+        <div class="hero-cheque" id="tilt" role="img" aria-label="A cheque: pay Brightpath Design 4.50 USDC for invoice BD-2041, approved on the offline phone.">
+          <article class="cheque signed" aria-hidden="true">
+            <p class="cheque-number">No. 0001</p>
+            <div class="cheque-pay"><span>Pay</span><strong>Brightpath Design</strong></div>
+            <div class="cheque-amount"><strong>4.50</strong><span>USDC</span></div>
+            <p class="cheque-for">For invoice <b>BD-2041</b></p>
+            <div class="cheque-line"><svg class="signature"><use href="#signature" /></svg><span>Approved on the offline phone</span></div>
+            <div class="cheque-foot">GBQP WF3X NRBB 2GH5 NFM7 VLGI KDYS TQVR 3JQB PISQ PELU P4HD JJWW MYSD</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="story" id="how" data-step="0" aria-label="How it works">
+        <div class="pin">
+          <div class="flood" aria-hidden="true"></div>
+          <div class="story-words">
+            <ol>
+              <li>
+                <h2>A bill lands on your computer</h2>
+                <p>A PDF, a picture or a text file. An AI agent running on that same computer reads it, so the bill is never sent to an outside AI service.</p>
+              </li>
+              <li>
+                <h2>Plain code checks the AI’s work</h2>
+                <p>Every check runs again with no AI in it. The AI can hold a bill back, but it can’t wave one through.</p>
+              </li>
+              <li>
+                <h2>The payment is lined up, and waits</h2>
+                <p>It goes into a vault contract on Stellar, which has its own rules. The computer can’t switch them off, and no money has moved.</p>
+              </li>
+              <li>
+                <h2>The request crosses the gap as a picture</h2>
+                <p>The phone has no connection at all. Its camera reads a code off the computer’s screen, and that is the only way in.</p>
+              </li>
+              <li>
+                <h2>A person signs</h2>
+                <p>You read the name and the amount on the phone. Approve, and it signs with ML-DSA, a signature built to withstand quantum computers.</p>
+              </li>
+              <li>
+                <h2>The vault pays the supplier</h2>
+                <p>It rebuilds the request from its own records, checks the signature against that, and sends the USDC. <a href="https://stellar.expert/explorer/testnet/tx/2016b6b086295fa0c75c679b0d8279053f71083f08e72f555f7351e080caebfa">See this payment on Stellar</a></p>
+              </li>
+            </ol>
+            <div class="rail" role="group" aria-label="Steps"></div>
+          </div>
+
+          <div class="scene" aria-hidden="true">
+            <div class="world">
+              <svg class="wires" viewBox="-40 -60 1300 1040">
+                <path class="wire staged" pathLength="1" d="M360 470V600" />
+                <path class="wire out" pathLength="1" d="M720 770H930" />
+                <path class="gap" d="M826 -60V575" />
+              </svg>
+              <p class="gap-label">Air gap</p>
+
+              <div class="desk">
+                <div class="desk-bar"><b>Axill</b><span>Your computer</span></div>
+                <div class="desk-body">
+                  <div class="paper">
+                    <i class="beam"></i>
+                    <p class="paper-head"><mark>Brightpath Design Ltd</mark><b>INVOICE</b></p>
+                    <p>Invoice number: <mark>BD-2041</mark></p>
+                    <p>Bill to: Northwind Studio</p>
+                    <p class="row first"><span>Logo refresh</span><span>3.00</span></p>
+                    <p class="row"><span>Icon set</span><span>1.50</span></p>
+                    <p class="row total"><span>Total due</span><mark>4.50 USDC</mark></p>
+                    <p>Pay in USDC on Stellar to:</p>
+                    <p class="tiny">GBQPWF3XNRBB2GH5NFM7VLGIKDYSTQVR3JQBPISQPELUP4HDJJWWMYSD</p>
+                  </div>
+                  <div class="panel reading">
+                    <h3>The AI reads</h3>
+                    <dl>
+                      <div><dt>Supplier</dt><dd>Brightpath Design</dd></div>
+                      <div><dt>Invoice</dt><dd>BD-2041</dd></div>
+                      <div><dt>Total</dt><dd>4.50 USDC</dd></div>
+                    </dl>
+                  </div>
+                  <div class="panel checking">
+                    <h3>The code checks</h3>
+                    <ul>
+                      <li>Reading matches the document</li>
+                      <li>Known supplier</li>
+                      <li>Payment address matches</li>
+                      <li>Not a repeat</li>
+                      <li>Within the vault’s limit</li>
+                    </ul>
+                  </div>
+                  <div class="panel showing">
+                    <h3>Scan with your phone</h3>
+                    <canvas class="request-code"></canvas>
+                  </div>
+                  <div class="panel done"><h3>Paid</h3><p>4.50 USDC to Brightpath Design</p></div>
+                </div>
+              </div>
+
+              <div class="phone">
+                <div class="phone-screen">
+                  <p class="phone-bar"><b>Offline</b> No connection</p>
+                  <div class="view idle"><svg class="signature"><use href="#signature" /></svg><p>The key lives here</p></div>
+                  <div class="view scan"><h3>Scan the computer</h3><div class="finder"><canvas class="request-code"></canvas><i></i></div></div>
+                  <div class="view sign">
+                    <h3>Pay this?</h3>
+                    <article class="cheque narrow">
+                      <p class="cheque-number">No. 0001</p>
+                      <div class="cheque-pay"><span>Pay</span><strong>Brightpath Design</strong></div>
+                      <div class="cheque-amount"><strong>4.50</strong><span>USDC</span></div>
+                      <p class="cheque-for">For invoice <b>BD-2041</b></p>
+                      <div class="cheque-line"><svg class="signature"><use href="#signature" /></svg></div>
+                    </article>
+                    <p class="approve">Approve</p>
+                  </div>
+                  <div class="view signed-code"><h3>Show your computer</h3><canvas id="signature-code"></canvas><p>Code <span id="frame">1</span> of <span id="frames">9</span></p></div>
+                </div>
+              </div>
+
+              <div class="vault">
+                <div class="vault-words">
+                  <h3>Vault on Stellar</h3>
+                  <p class="balance"><span class="before">20.00</span><span class="after">15.50</span> USDC</p>
+                  <ul>
+                    <li>Approved suppliers only</li>
+                    <li>At most 10 USDC each, 25 a day</li>
+                    <li>Each invoice once</li>
+                    <li>Approval lasts 7 days</li>
+                  </ul>
+                </div>
+                <div class="vault-door">
+                  <svg class="dial" viewBox="-110 -110 220 220"></svg>
+                  <article class="cheque slip">
+                    <div class="cheque-pay"><span>Pay</span><strong>Brightpath Design</strong></div>
+                    <div class="cheque-amount"><strong>4.50</strong></div>
+                    <div class="cheque-line"><svg class="signature"><use href="#signature" /></svg><span class="unsigned">Not signed yet</span></div>
+                  </article>
+                </div>
+              </div>
+
+              <div class="supplier"><h3>Brightpath Design</h3><p>+4.50 USDC</p></div>
+              <div class="coin">4.50</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bills" id="bills">
+        <div class="wrap">
+          <h2>We gave it five bills. It paid one.</h2>
+          <p class="lead">These are the practice bills that ship with the code, with the answers Axill gives on screen. Pick one.</p>
+          <div class="bills-grid">
+            <div class="picker" role="group" aria-label="Practice bills"></div>
+            <div class="sheet-holder"></div>
+            <div class="findings" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="forge" id="forge">
+        <div class="wrap">
+          <div class="forge-words">
+            <h2>This signature moved 4.50 test USDC. Try to reuse it.</h2>
+            <p class="lead">It is the approval stored on Stellar for the bill above. Change the name, the amount or the address, and your browser checks the signature again with the same code the phone uses.</p>
+          </div>
+          <form class="cheque editable" autocomplete="off">
+            <p class="cheque-number">No. 0001</p>
+            <label class="cheque-pay"><span>Pay</span><input id="forge-name" maxlength="64" spellcheck="false" aria-label="Supplier name" /></label>
+            <label class="cheque-amount"><input id="forge-amount" inputmode="decimal" maxlength="14" aria-label="Amount in USDC" /><span>USDC</span></label>
+            <label class="cheque-for">For invoice <input id="forge-invoice" maxlength="40" spellcheck="false" aria-label="Invoice number" /></label>
+            <div class="cheque-line"><svg class="signature" aria-hidden="true"><use href="#signature" /></svg><span>Signed on the offline phone</span></div>
+            <div class="cheque-foot"><span id="forge-address"></span></div>
+          </form>
+          <div class="forge-side">
+            <div class="verdict" role="status"><strong></strong><p></p></div>
+            <div class="actions">
+              <button class="button" id="forge-swap" type="button">Swap in a thief’s address</button>
+              <button class="button line" id="forge-reset" type="button">Put it back</button>
+            </div>
+          </div>
+          <figure class="bytes">
+            <div id="bytes" aria-hidden="true"></div>
+            <figcaption><span id="bytes-count"></span> Each square is one byte of what the phone signed. The vault writes these out itself, from its own records.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="attacks">
+        <div class="wrap">
+          <h2>17 ways to rob a live vault. All refused.</h2>
+          <p class="lead">The test plays a hacked computer against a real vault on the test network. No attempt moved any money.</p>
+          <ol>
+            <li>Paying with no real approval</li>
+            <li>An approval from a different phone</li>
+            <li>An approval for a smaller amount</li>
+            <li>An approval shown under another name</li>
+            <li>An approval made for another vault</li>
+            <li>The computer taking the USDC itself</li>
+            <li>Adding a fake supplier without the phone</li>
+            <li>Replaying the approval that added a supplier</li>
+            <li>Raising the limits without the phone</li>
+            <li>A payment over the limit</li>
+            <li>A payment to someone not on the list</li>
+            <li>The same invoice written differently</li>
+            <li>Using the same approval twice</li>
+            <li>Billing a paid invoice again</li>
+            <li>Going over the daily limit, even with approval</li>
+            <li>Listing one address under a second name</li>
+            <li>Approving a cancelled payment</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="proof" id="proof">
+        <div class="wrap">
+          <h2>Check it yourself</h2>
+          <div class="proof-grid">
+            <div class="links">
+              <a href="https://stellar.expert/explorer/testnet/tx/2016b6b086295fa0c75c679b0d8279053f71083f08e72f555f7351e080caebfa"><strong>The payment</strong><span>4.50 USDC, 28 December 2026</span><code>2016b6b0…80caebfa</code></a>
+              <a href="https://stellar.expert/explorer/testnet/contract/CDX4GVO3AOG4K4E4WTES7Q7VQKFF3SDWUMTVCKUY6EA73BYNZNPPDX5T"><strong>The vault</strong><span>Soroban contract, ML-DSA-44 checked on Stellar</span><code>CDX4GVO3…ZNPPDX5T</code></a>
+              <a href="https://github.com/Abdullahi-Mub/Axill"><strong>The code</strong><span>Contract, desk, phone app and tests</span><code>Abdullahi-Mub/Axill</code></a>
+            </div>
+            <div class="run">
+              <h3>Run it on your computer</h3>
+              <p>You need Node 22.18 or newer and about 2 GB of space. A practice key lets you try both sides on one computer. The <a href="https://axill-phone-weld.vercel.app">phone app</a> also opens on its own.</p>
+              <pre id="commands">git clone https://github.com/Abdullahi-Mub/Axill
+cd Axill
+npm install
+npm run setup
+npm start</pre>
+              <button class="button line" id="copy" type="button">Copy commands</button>
+            </div>
+            <div class="limits">
+              <h3>Before you rely on it</h3>
+              <ul>
+                <li>It runs on Stellar’s test network only. The vault has not been audited.</li>
+                <li>The phone app has been tested with a simulated camera, not yet on a physical phone.</li>
+                <li>Payments are public. Names, invoice numbers and amounts can be seen on Stellar.</li>
+                <li>It can’t stop someone approving a bad payment without looking.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <svg class="signature" aria-hidden="true"><use href="#signature" /></svg>
+      <p class="wordmark">Axill</p>
+      <p>Accounts payable on Stellar, approved offline.</p>
+    </footer>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

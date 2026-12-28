@@ -62,6 +62,10 @@ Then:
 4. Add the suppliers from `samples/suppliers.txt`, approving each on the phone.
 5. Drop in the bills. The first can be paid. The other four are stopped, each for a different reason.
 
+### The website
+
+The public site is in `site/`. Run it with `npm run site`. Its “Try to forge it” section checks the real signature of a paid bill, saved in `site/proof.json` by `scripts/record-proof.ts`.
+
 ### On a real phone
 
 The phone app is live at **https://axill-phone-weld.vercel.app**. Open it on a spare phone, add it to the home screen, switch on airplane mode, then create the key. The app will not create or use a real key while the phone is online, and its page is forbidden from opening connections.

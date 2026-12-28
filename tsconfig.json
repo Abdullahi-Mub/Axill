@@ -6,11 +6,12 @@
     "types": ["node", "vite/client"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
+    "resolveJsonModule": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["shared", "server", "desk", "phone", "scripts", "test", "*.ts"]
+  "include": ["shared", "server", "desk", "phone", "site", "scripts", "test", "*.ts"]
 }

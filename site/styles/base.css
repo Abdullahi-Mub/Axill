@@ -1,0 +1,76 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/spline-sans-mono/latin-400.css';
+
+/* Blue is a person's pen: it marks what was approved. Red marks what was stopped. */
+:root {
+  --blue: #1d35d6;
+  --blue-light: #7f90ff;
+  --ink: #0b1440;
+  --ink-soft: #4a5278;
+  --paper: #ffffff;
+  --pink: #ffd0cf;
+  --pink-pale: #fff0ee;
+  --red: #d92a12;
+  --mono: 'Spline Sans Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.22, 0.9, 0.24, 1);
+  --gutter: max(5vw, 1.25rem);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.55 'Archivo Variable', system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ol, ul, dl, dd, figure, pre { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2 { font-weight: 700; font-stretch: 118%; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 4.6vw, 4rem); }
+h3 { font-size: 1.2rem; font-stretch: 110%; line-height: 1.2; }
+a { color: inherit; text-underline-offset: 0.2em; }
+input, button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.defs { position: absolute; }
+.wrap { max-width: 82rem; margin: 0 auto; padding: clamp(4.5rem, 10vw, 9rem) var(--gutter); }
+.lead { max-width: 36em; margin-top: 1.25rem; font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.45; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.button { display: inline-flex; align-items: center; min-height: 3.1rem; padding: 0.4rem 1.4rem; border: 0; border-radius: 0.3rem; background: var(--paper); color: var(--blue); font-weight: 640; text-decoration: none; cursor: pointer; transition: transform 0.25s var(--ease), background-color 0.2s; }
+.button:hover { transform: translateY(-2px); background: var(--pink-pale); }
+.button.line { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.button.line:hover { background: #ffffff1f; }
+
+.skip { position: fixed; z-index: 30; top: -5rem; left: 1rem; padding: 0.75rem 1rem; background: #fff; color: var(--blue); }
+.skip:focus { top: 1rem; }
+.top { position: absolute; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 2rem; padding: 1.1rem var(--gutter); color: #fff; }
+.wordmark { font-size: 1.5rem; font-stretch: 125%; font-weight: 760; letter-spacing: -0.03em; text-decoration: none; }
+.top nav { display: flex; gap: 1.6rem; margin-left: auto; }
+.top nav a, .code { text-decoration: none; font-weight: 520; padding-block: 0.6rem; }
+.top a:hover { text-decoration: underline; }
+
+/* The signature draws itself whenever its owner gains .signed */
+.signature { display: block; overflow: visible; fill: none; stroke: var(--blue); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+
+/* The cheque. Everything is in em, so its font-size sets its scale. */
+.cheque { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0.75em 1.4em; padding: 1.3em 1.5em 0; overflow: hidden; border-radius: 0.35em; background: url('../guilloche.svg') center / cover, linear-gradient(105deg, #ffe4e0, var(--pink) 62%, #f7c9dc); color: var(--ink); text-align: left; }
+.cheque::after { content: ''; position: absolute; inset: 0.4em; border: 1px solid #c8566b66; border-radius: 0.2em; pointer-events: none; }
+.cheque-number { grid-column: 1 / -1; font: 400 0.8em var(--mono); color: #6a3148; }
+.cheque-pay { display: flex; align-items: baseline; gap: 0.7em; border-bottom: 1px solid var(--ink); }
+.cheque-pay strong { font-size: 1.7em; font-stretch: 112%; font-weight: 680; line-height: 1.25; white-space: nowrap; }
+.cheque-amount { align-self: end; display: flex; align-items: baseline; gap: 0.4em; padding: 0.3em 0.8em; background: #fff; box-shadow: inset 0 0 0 1px var(--ink); white-space: nowrap; }
+.cheque-amount strong { font-size: 1.7em; font-weight: 680; font-variant-numeric: tabular-nums; }
+.cheque-for { align-self: end; padding-bottom: 0.3em; }
+.cheque-line { position: relative; min-width: 15em; padding-top: 3.4em; font-size: 0.9em; }
+.cheque-line span { display: block; border-top: 1px solid var(--ink); padding-top: 0.25em; color: #6a3148; }
+.cheque-line .signature { position: absolute; bottom: 1.1em; left: 4%; width: 88%; height: 4em; }
+.cheque-foot { grid-column: 1 / -1; position: relative; margin: 0.6em -1.5em 0; padding: 0.75em 1.5em 0.95em; background: #ffffffb8; font: 400 0.86em/1.5 var(--mono); overflow-wrap: anywhere; }
+
+footer { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 2rem; padding: 7rem var(--gutter) 2.5rem; background: var(--blue); color: #fff; }
+footer .wordmark { font-size: clamp(5rem, 21vw, 19rem); line-height: 0.75; }
+footer .signature { position: absolute; right: 4vw; top: 12%; width: 46vw; height: 60%; stroke: var(--pink); stroke-width: 2.4; }
+
+@media (max-width: 56rem) {
+  .top nav { display: none; }
+  .code { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+}
